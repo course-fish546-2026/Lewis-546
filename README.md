@@ -1,12 +1,12 @@
-# <Your name> · FISH 546 project
+# Lewis · FISH 546 project
 
-> Replace this block. One paragraph: what question you are asking, what data you are using, and what the final figure will show. It will change over the quarter; that is fine.
+> I aim to characterize the fish community along the primary Chinook salmon outmigration corridors in the Chehalis River, WA. To accomplish this, filtered water samples were collected along the riverscape, DNA was extracted, and samples were run through an Illumina sequencer. I will be using FASTQ files generated from the sequencer as my data source. The final figure will show the relative read abundance of the fish community.
 
 **Course:** FISH 546, Bioinformatics for Environmental Sciences, Autumn 2026 · [course site](https://sr320.github.io/course-fish546-2026/) · [my Project Proposal issue](https://github.com/sr320/course-fish546-2026/issues/<number>)
 
 ## Endpoint
 
-By Week 10 I will have: <one sentence>.
+By Week 10 I will have: a figure showing the relative read abundance of the Chehalis River fish community.
 
 ## Repository map
 
