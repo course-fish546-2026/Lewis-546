@@ -1,6 +1,6 @@
 ---
 title: "Week 00 — Repository and shell setup"
-author: "<your name>"
+author: "Pat Lewis"
 date: today
 ---
 
@@ -17,23 +17,33 @@ head output/week00/file-list.txt
 First ten lines of `output/week00/file-list.txt`:
 
 ```text
-<paste the output of head here>
+./code/README.md
+./data/raw/.gitkeep
+./data/README.md
+./docs/README.md
+./fish546.Rproj
+./.gitignore
+./notebooks/README.md
+./notebooks/_template.qmd
+./notebooks/week00.qmd
+./output/README.md
 ```
 
-Platform: my own computer (macOS / Windows / Linux: ___). Git version: ___.
+Platform: Raven. Git version: 2.43.0.
 
 ## 2. Reflection questions
 
 1. Which tasks belong on my own computer, which on Raven, and which on Hyak? 
-2. One workflow habit I want to make automatic this quarter: 
+Smaller tasks, such as editing markdown files can be done on the computer. Then larger tasks that require more computing power may be done on Raven then Hyak. 
+2. One workflow habit I want to make automatic this quarter: I want to practice pulling and pushing at the beginning and end of every working session. Also, I want to primarily work in Raven, to avoid different repos and inconsistencies in versions of my code.
 
 ## 3. Project progress
 
-Draft project idea (one or two sentences): 
+Draft project idea (one or two sentences): I aim to characterize the fish community along the primary Chinook salmon outmigration corridors in the Chehalis River, WA.
 
 ## 4. Where I'm stuck
 
-None / ___
+None
 
 ## 5. Next week
 
