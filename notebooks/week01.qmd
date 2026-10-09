@@ -18,27 +18,33 @@ Rubric: https://sr320.github.io/course-fish546-2026/how-we-work.html#weekly-entr
 
 ## 1. This week's analysis
 
-<!-- The week's exercise or your project step: commands, code, outputs, and what they mean.
-     Link the files in output/weekNN/. Name the platform (laptop / Raven / Klone) and software versions. -->
+This week I used NCBI web blast with the provided fasta sequence (data/week01/provided_query.fasta). I selected the nt database and used the blastn algorithm. The search was complete on October 9, 2026. The sequence was 488 bases long and is shown below:
+CCTATACCTAATCTTCGGTGCATGAGCCGGAATAGTAGGGACAGCCCTAAGCCTCCTCATTCGAGCAGAATTAGGCCAACCAGGGGCCCTTCTAGGTGACGACCAAATTTATAATGTAATCGTAACAGCACATGCCTTCGTAATAATTTTCTTTATAGTAATACCAATTATAATTGGAGGATTCGGAAATTGACTTGTACCTCTAATACTAGGGGCCCCTGACATAGCATTCCCCCGAATAAATAATATAAGCTTCTGACTTCTCCCCCCATCCTTCCTTCTCCTCCTAGCATCCTCTGGTGTAGAAGCAGGGGCCGGAACAGGATGAACAGTATACCCTCCTCTAGCCGGAAACCTAGCCCACGCAGGAGCATCCGTAGACCTAACTATCTTCTCCCTACACCTAGCAGGTGTCTCCTCAATCCTAGGGGCCATTAATTTTATTACAACAATTATCAATATGAAACCCCCAGCAATATCACAGTACC
+
+The results of the query are stored in output/week01/provided_query_alignment.txt
+The top hit is for Chilatherina alleni, a rainbow fish, with a 2e-159 e-value, 86.27% identity, 100% query cover, and a 488 alignment length. The next 2 hits support the same conclusion as they are identical results to the top hit. However, hits 4-6 are for the genus Melanotaenia with little fall off in the statistics reported for the top hit. As those top 6 hits fall under the Melanotaeniidae family, I would be more confident in assigning a rainbowfish family designation than species assignment.
+
+Platform used: Raven
 
 ## 2. Reflection questions
 
 <!-- The 2–3 questions from this week's lecture page, answered with reasoning. -->
 
 1. What does BLAST compare, and what do percent identity, query coverage, and e-value each contribute?
-2. Why can the top BLAST hit be misleading?
-3. What will be the endpoint of your quarter project if everything goes well?
+BLAST compares a query sequence with a database of known sequences and assesses their similarity. Percent identity describes how many of the nucleotides in a match are identical. Query coverage is how much of the original query is included in the match. And the e-value is how many alignments would be expected purely by chance alone. Lower e-values are better as it suggests very few of the alignments were by chance.
+2. Why can the top BLAST hit be misleading? As in our example, the top BLAST result could suggest our sequence matches a certain species. However, when looking at the next few hits, the results were very similar for different species (i.e., 86.27% vs 86.21% identity). Backing up though, we may see that results support family level assignment. Therefore, BLAST results may not always be sufficient to identify samples fine taxonomic scales and could be less specific taxonomically.
+3. What will be the endpoint of your quarter project if everything goes well? I would like my endpoint to be a figure of relative read abundance of the Chehalis River fish community at one site in the mainstem. This will allow me to get a glimpse into the workflow that was used to develop species assignments across the broader dataset (56 sites).
 
 ## 3. Project progress
 
-<!-- What moved this week, with links to commits, files, or figures. -->
+I refined my project proposal under Issues.
 
 ## 4. Where I'm stuck
 
-<!-- Specific problems, what you tried, and any linked Help Request. Or "none". -->
+None.
 
 ## 5. Next week
 
-<!-- One to three concrete, one-week-sized goals. -->
+Select a site to be used in the analysis and upload data to a secure server.
 
 - 
