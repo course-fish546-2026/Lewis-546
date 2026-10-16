@@ -18,25 +18,34 @@ Rubric: https://sr320.github.io/course-fish546-2026/how-we-work.html#weekly-entr
 ## 1. This week's analysis
 Provenance: Data are filtered water samples collected from the Chehalis River, WA by WDFW in August/September 2023. DNA was extracted, amplified using MiFish, and paired end sequenced using an Illumina sequencer.
 
+This week I uploaded my data to Raven. I selected one site with three replicates to begin fastqc and try trimming using fastp. I attempted to use multiqc but the program was not working. The fastq files appeared to have poor quality at the ends but did not change significantly after trimming. I wonder if this is because it has something to do with paired end sequencing. I also did not specify where to trim in fastp. Code for this weeks analysis can be found in code/week02 and outputs in output/week02.
+
+See below for an example fastqc report:
+<iframe src="../output/week02/23QY076-Mi_S120_R1_001_fastqc.html" 
+        width="100%" 
+        height="500px">
+</iframe>
+
 
 ## 2. Reflection questions
 
-<!-- The 2–3 questions from this week's lecture page, answered with reasoning. -->
-
-1. 
-2. 
-3. 
+1. What does a per-base quality plot tell you, and what does it not tell you?
+The per-base quality plot tells you on average what is the quality at that position across all reads. It does not tell you if there was contamination or if results are unexpectedly biased towards a specific base.
+2. When is trimming useful, and when might it remove useful information?
+Trimming is useful when you have adapters at the end of sequences used in previous steps of sequencing do not actually contain biological information. Over trimming may remove sequences that contained biological information and reduce your ability to accurately characterize that sequence.
+3. For your project, name the raw input format, the first QC step, and the first downstream analysis step.
+My raw input is fastq files from the WDFW Genetics Laboratory produced from filtered water samples from the Chehalis River, WA. My first QC step was running fastqc and trying to trim, although I may need to refine my trimming process. My next downstream analysis point is trying to group sequences into common groups (ASVs).
 
 ## 3. Project progress
 
-<!-- What moved this week, with links to commits, files, or figures. -->
+This week I uploaded my data to data/raw and selected a site to test fastqc on. I tried trimming as well.
 
 ## 4. Where I'm stuck
 
-<!-- Specific problems, what you tried, and any linked Help Request. Or "none". -->
+I tried to run multiqc on my fastqc files but was not able to get it to run.
 
 ## 5. Next week
 
-<!-- One to three concrete, one-week-sized goals. -->
+Next week I would like to finalize trimming and try to group sequences into ASVs.
 
 - 
