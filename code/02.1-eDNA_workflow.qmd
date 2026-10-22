@@ -11,10 +11,11 @@ mkdir -p ../output/02.1-eDNA_workflow
 cd ../output/02.1-eDNA_workflow
 ```
 
-# Tell QIIME 2 where the reads are and how to import them
+# 1. Tell QIIME 2 where the reads are and how to import them
 Currently using one sample - limited to one site - three reps
 ```{bash}
 cd ../output/02.1-eDNA_workflow
+raw=$(realpath ../../data/raw/MiFish_PE_fastq)
 
 # manifest: sample name, R1 path, R2 path
 printf "sample-id\tforward-absolute-filepath\treverse-absolute-filepath\n" > manifest.tsv
@@ -22,8 +23,8 @@ printf "sample-id\tforward-absolute-filepath\treverse-absolute-filepath\n" > man
 for sample in 23QY076-Mi_S120 23QY077-Mi_S121 23QY078-Mi_S122; do
   printf "%s\t%s\t%s\n" \
     "$sample" \
-    "../data/raw/MiFish_PE_fastq/${sample}_R1_001.fastq" \
-    "../data/raw/MiFish_PE_fastq/${sample}_R2_001.fastq" >> manifest.tsv
+    "${raw}/${sample}_R1_001.fastq.gz" \
+    "${raw}/${sample}_R2_001.fastq.gz" >> manifest.tsv
 done
 
 # metadata: sample name, site
@@ -36,7 +37,7 @@ cat manifest.tsv
 cat sample-metadata.tsv
 ```
 
-Now import reads into QIIME2
+# 2. Now import reads into QIIME2
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
@@ -47,4 +48,80 @@ qiime tools import \
   --input-path ~/Lewis-546/output/02.1-eDNA_workflow/manifest.tsv \
   --input-format PairedEndFastqManifestPhred33V2 \
   --output-path demux.qza
-  ```
+```
+
+
+# 4. Create qza file and visualize at https://view.qiime2.org/
+```{bash}
+source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
+conda activate qiime2-2026.7
+cd ~/Lewis-546/output/02.1-eDNA_workflow
+
+qiime demux summarize \
+  --i-data demux.qza \
+  --o-visualization demux.qzv
+```
+
+# 5. Remove the primers - 12S MiFish-U
+```{bash}
+source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
+conda activate qiime2-2026.7
+cd ~/Lewis-546/output/02.1-eDNA_workflow
+
+qiime cutadapt trim-paired \
+  --i-demultiplexed-sequences demux.qza \
+  --p-front-f "^GTCGGTAAAACTCGTGCCAGC" \
+  --p-front-r "^CATAGTGGGGTATCTAATCCCAGTTTG" \
+  --p-discard-untrimmed \
+  --p-nextseq-trim 20 \
+  --p-minimum-length 50 \
+  --p-cores 8 \
+  --o-trimmed-sequences 12S-demux.qza \
+  --o-stats 12S-cutadapt-stats.qza
+  
+  qiime demux summarize \
+  --i-data 12S-demux.qza \
+  --o-visualization 12S-demux.qzv
+```
+
+# 6. Clean up with DADA2
+```{bash}
+source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
+conda activate qiime2-2026.7
+cd ~/Lewis-546/output/02.1-eDNA_workflow
+
+qiime dada2 denoise-paired \
+  --i-demultiplexed-seqs 12S-demux.qza \
+  --p-trunc-len-f 0 \
+  --p-trunc-len-r 0 \
+  --p-n-threads 16 \
+  --o-table 12S-table.qza \
+  --o-representative-sequences 12S-rep-seqs.qza \
+  --o-denoising-stats 12S-dada2-stats.qza \
+  --o-base-transition-stats 12S-dada2-error-model.qza
+```
+
+Convert dada2 output into a report
+```{bash}
+source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
+conda activate qiime2-2026.7
+cd ~/Lewis-546/output/02.1-eDNA_workflow
+
+qiime metadata tabulate \
+  --m-input-file 12S-dada2-stats.qza \
+  --o-visualization 12S-dada2-stats.qzv
+```
+
+# 7. Download reference database
+```{bash}
+source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
+conda activate qiime2-2026.7
+mkdir -p ~/Lewis-546/data/reference
+cd ~/Lewis-546/data/reference
+
+if [ ! -f pr2-seqs.qza ]; then
+  qiime rescript get-pr2-data \
+    --o-pr2-sequences pr2-seqs.qza \
+    --o-pr2-taxonomy pr2-taxonomy.qza
+fi
+```
