@@ -1,0 +1,4 @@
+sample-id	forward-absolute-filepath	reverse-absolute-filepath
+23QY076-Mi_S120	../data/raw/MiFish_PE_fastq/23QY076-Mi_S120_R1_001.fastq	../data/raw/MiFish_PE_fastq/23QY076-Mi_S120_R2_001.fastq
+23QY077-Mi_S121	../data/raw/MiFish_PE_fastq/23QY077-Mi_S121_R1_001.fastq	../data/raw/MiFish_PE_fastq/23QY077-Mi_S121_R2_001.fastq
+23QY078-Mi_S122	../data/raw/MiFish_PE_fastq/23QY078-Mi_S122_R1_001.fastq	../data/raw/MiFish_PE_fastq/23QY078-Mi_S122_R2_001.fastq

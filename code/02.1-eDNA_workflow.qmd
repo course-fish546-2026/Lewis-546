@@ -1,0 +1,50 @@
+---
+title: "02.1-eDNA_workflow"
+editor: visual
+---
+
+## This script runs a preliminary workflow for Chehalis River eDNA
+
+# Make an output directory
+```{bash}
+mkdir -p ../output/02.1-eDNA_workflow
+cd ../output/02.1-eDNA_workflow
+```
+
+# Tell QIIME 2 where the reads are and how to import them
+Currently using one sample - limited to one site - three reps
+```{bash}
+cd ../output/02.1-eDNA_workflow
+
+# manifest: sample name, R1 path, R2 path
+printf "sample-id\tforward-absolute-filepath\treverse-absolute-filepath\n" > manifest.tsv
+
+for sample in 23QY076-Mi_S120 23QY077-Mi_S121 23QY078-Mi_S122; do
+  printf "%s\t%s\t%s\n" \
+    "$sample" \
+    "../data/raw/MiFish_PE_fastq/${sample}_R1_001.fastq" \
+    "../data/raw/MiFish_PE_fastq/${sample}_R2_001.fastq" >> manifest.tsv
+done
+
+# metadata: sample name, site
+printf "sample-id\tsite\n"          > sample-metadata.tsv
+printf "23QY076-Mi_S120\t13033JW_1\n"       >> sample-metadata.tsv
+printf "23QY077-Mi_S121\t13033JW_2\n"       >> sample-metadata.tsv
+printf "23QY078-Mi_S122\t13033JW_3\n"       >> sample-metadata.tsv
+
+cat manifest.tsv
+cat sample-metadata.tsv
+```
+
+Now import reads into QIIME2
+```{bash}
+source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
+conda activate qiime2-2026.7
+cd ~/Lewis-546/output/02.1-eDNA_workflow
+
+qiime tools import \
+  --type 'SampleData[PairedEndSequencesWithQuality]' \
+  --input-path ~/Lewis-546/output/02.1-eDNA_workflow/manifest.tsv \
+  --input-format PairedEndFastqManifestPhred33V2 \
+  --output-path demux.qza
+  ```
