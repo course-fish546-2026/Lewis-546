@@ -6,13 +6,16 @@ editor: visual
 ## This script runs a preliminary workflow for Chehalis River eDNA
 
 # Make an output directory
+
 ```{bash}
 mkdir -p ../output/02.1-eDNA_workflow
 cd ../output/02.1-eDNA_workflow
 ```
 
 # 1. Tell QIIME 2 where the reads are and how to import them
+
 Currently using one sample - limited to one site - three reps
+
 ```{bash}
 cd ../output/02.1-eDNA_workflow
 raw=$(realpath ../../data/raw/MiFish_PE_fastq)
@@ -38,6 +41,7 @@ cat sample-metadata.tsv
 ```
 
 # 2. Now import reads into QIIME2
+
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
@@ -50,8 +54,8 @@ qiime tools import \
   --output-path demux.qza
 ```
 
-
 # 4. Create qza file and visualize at https://view.qiime2.org/
+
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
@@ -63,6 +67,7 @@ qiime demux summarize \
 ```
 
 # 5. Remove the primers - 12S MiFish-U
+
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
@@ -70,8 +75,8 @@ cd ~/Lewis-546/output/02.1-eDNA_workflow
 
 qiime cutadapt trim-paired \
   --i-demultiplexed-sequences demux.qza \
-  --p-front-f "^GTCGGTAAAACTCGTGCCAGC" \
-  --p-front-r "^CATAGTGGGGTATCTAATCCCAGTTTG" \
+  --p-front-f "GTCGGTAAAACTCGTGCCAGC" \
+  --p-front-r "CATAGTGGGGTATCTAATCCCAGTTTG" \
   --p-discard-untrimmed \
   --p-nextseq-trim 20 \
   --p-minimum-length 50 \
@@ -79,12 +84,17 @@ qiime cutadapt trim-paired \
   --o-trimmed-sequences 12S-demux.qza \
   --o-stats 12S-cutadapt-stats.qza
   
+  qiime metadata tabulate \
+  --m-input-file 12S-cutadapt-stats.qza \
+  --o-visualization 12S-cutadapt-stats.qzv
+  
   qiime demux summarize \
   --i-data 12S-demux.qza \
   --o-visualization 12S-demux.qzv
 ```
 
 # 6. Clean up with DADA2
+
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
@@ -102,6 +112,7 @@ qiime dada2 denoise-paired \
 ```
 
 Convert dada2 output into a report
+
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
@@ -113,15 +124,68 @@ qiime metadata tabulate \
 ```
 
 # 7. Download reference database
+Currently, working from scratch NCBI 12S query. TODO: use reference database used by WDFW
+
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
 mkdir -p ~/Lewis-546/data/reference
 cd ~/Lewis-546/data/reference
 
-if [ ! -f pr2-seqs.qza ]; then
-  qiime rescript get-pr2-data \
-    --o-pr2-sequences pr2-seqs.qza \
-    --o-pr2-taxonomy pr2-taxonomy.qza
-fi
+# 1. Download 12S / mitogenome records plus taxonomy from NCBI
+qiime rescript get-ncbi-data \
+  --p-query '(12S[Title] OR "12S ribosomal RNA"[Title] OR (mitochondrion[Title] AND complete genome[Title])) AND (Actinopterygii[Organism] OR Chondrichthyes[Organism])' \
+  --p-ranks domain phylum class order family genus species \
+  --o-sequences ncbi-12S-seqs.qza \
+  --o-taxonomy ncbi-12S-taxa.qza
+  
+  # 2. Pull out just the MiFish-U amplicon (~170 bp)
+qiime feature-classifier extract-reads \
+  --i-sequences ncbi-12S-seqs.qza \
+  --p-f-primer GTCGGTAAAACTCGTGCCAGC \
+  --p-r-primer CATAGTGGGGTATCTAATCCCAGTTTG \
+  --p-min-length 140 --p-max-length 220 \
+  --o-reads mifish-ref-seqs.qza \
+  --o-read-extraction-stats mifish-ref-stats.qza
+  
+  # 3. Remove duplicate sequences
+qiime rescript dereplicate \
+  --i-sequences mifish-ref-seqs.qza \
+  --i-taxa ncbi-12S-taxa.qza \
+  --p-mode uniq \
+  --o-dereplicated-sequences mifish-ref-seqs-derep.qza \
+  --o-dereplicated-taxa mifish-ref-taxa-derep.qza
+
+```
+
+# 8. Name ASVs (taxonomy)
+```{bash}
+source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
+conda activate qiime2-2026.7
+cd ~/Lewis-546/output/02.1-eDNA_workflow
+
+qiime feature-classifier classify-consensus-vsearch \
+  --i-query 12S-rep-seqs.qza \
+  --i-reference-reads ~/Lewis-546/data/reference/mifish-ref-seqs-derep.qza \
+  --i-reference-taxonomy ~/Lewis-546/data/reference/mifish-ref-taxa-derep.qza \
+  --p-perc-identity 0.90 \
+  --p-maxrejects all \
+  --p-maxaccepts 10 \
+  --p-strand both \
+  --p-threads 16 \
+  --o-classification 12S-taxonomy.qza \
+  --o-search-results 12S-vsearch-hits.qza
+```
+
+# 9. Make a bar plot
+```{bash}
+source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
+conda activate qiime2-2026.7
+cd ~/Lewis-546/output/02.1-eDNA_workflow
+
+qiime taxa barplot \
+  --i-table 12S-table.qza \
+  --i-taxonomy 12S-taxonomy.qza \
+  --m-metadata-file sample-metadata.tsv \
+  --o-visualization 12S-taxa-barplot.qzv
 ```

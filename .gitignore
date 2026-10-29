@@ -1,6 +1,7 @@
 # Raw data are never committed. Record source and checksums in data/README.md.
 data/raw/*
 !data/raw/.gitkeep
+data/reference
 
 # Quarto / R
 /.quarto/
