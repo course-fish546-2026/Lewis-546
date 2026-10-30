@@ -1,0 +1,80 @@
+---
+title: "04-RNA-seq"
+editor: visual
+---
+
+# 1. Install Packages
+```{r}
+install.packages("BiocManager")
+BiocManager::install("DESeq2")
+```
+
+# 2. Load the data
+```{r}
+library(DESeq2)
+
+counts_url <- "https://raw.githubusercontent.com/RobertsLab/paper-tanner-crab/master/analyses/kallisto-0812/kallisto-0812.isoform.counts.matrix"
+counts <- read.delim(counts_url, row.names = 1, check.names = FALSE)
+
+# kallisto gives estimated counts with decimals; DESeq2 needs whole numbers
+counts <- round(counts)
+
+dim(counts)   # 78,649 transcripts x 4 samples
+head(counts)
+```
+
+# 3. Describe the samples
+```{r}
+coldata <- data.frame(
+  row.names   = colnames(counts),
+  infection   = factor(c("uninfected", "infected", "uninfected", "infected")),
+  temperature = factor(c("cold", "cold", "warm", "warm"))
+)
+coldata
+
+# Stop here if the names don't line up
+stopifnot(all(rownames(coldata) == colnames(counts)))
+```
+
+# 4. Build the DESeq2 object
+```{r}
+dds <- DESeqDataSetFromMatrix(countData = counts,
+                              colData   = coldata,
+                              design    = ~ infection)
+
+# Levels are alphabetical by default, so "infected" would be the reference.
+# Make "uninfected" the baseline so a positive log2FoldChange means higher in infected crabs.
+dds$infection <- relevel(dds$infection, ref = "uninfected")
+
+# Drop transcripts with almost no reads
+dds <- dds[rowSums(counts(dds)) >= 10, ]
+nrow(dds)
+```
+
+# 5. Check sample structure
+```{r}
+vsd <- vst(dds, blind = TRUE)
+plotPCA(vsd, intgroup = c("infection", "temperature"))
+```
+
+# 6. Test for differential expression
+```{r}
+dds <- DESeq(dds)
+res <- results(dds, alpha = 0.05)
+
+summary(res)
+sum(res$padj < 0.05, na.rm = TRUE)   # number of significant transcripts
+```
+
+# 7. Plot and save results
+```{r}
+plotMA(res, ylim = c(-10, 10), main = "Infected vs uninfected")
+
+res_df <- as.data.frame(res)
+res_df$transcript_id <- rownames(res_df)
+res_df <- res_df[order(res_df$padj), ]
+head(res_df)
+
+dir.create("output/week04", recursive = TRUE, showWarnings = FALSE)
+write.csv(res_df, "output/week04/dge-results.csv", row.names = FALSE)
+```

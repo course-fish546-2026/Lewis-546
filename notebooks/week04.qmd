@@ -4,39 +4,31 @@ author: "Pat Lewis"
 date: today
 ---
 
-<!--
-Before you push, check:
-  [ ] this .qmd AND its rendered .html are both committed
-  [ ] rendered from a clean session (Session > Restart R, then Render)
-  [ ] paths are relative, not absolute: from notebooks/, use ../ (e.g. ../output/weekNN/)
-  [ ] tables and figures are saved under output/weekNN/, not only printed here
-  [ ] nothing under data/raw/ is committed
-  [ ] software, platform, and container/environment are named
-  [ ] the commit link is posted as a comment on your Project Proposal issue
-Rubric: https://sr320.github.io/course-fish546-2026/how-we-work.html#weekly-entry-rubric
--->
 
 ## 1. This week's analysis
 
-<!-- The week's exercise or your project step: commands, code, outputs, and what they mean.
-     Link the files in output/weekNN/. Name the platform (laptop / Raven / Klone) and software versions. -->
+Code for this week's analysis is located here: https://github.com/course-fish546-2026/Lewis-546/blob/main/code/02.1-eDNA_workflow.qmd
 
 ## 2. Reflection questions
 
 1. Why is sample metadata as important as the count matrix?
+Sample metadata is important because it can help to explain changes we see in community composition from metabarcoding or differences in gene expression from RNA seq. For example, observing changes in gene expression from infected and uninfected individuals. 
 2. What is the difference between statistical significance and biological importance in differential expression?
-3. If your project is not RNA-seq, what is the equivalent of a count matrix and a results table in your workflow?
+Statistical significance in differential gene expression shows whether the difference in expression happened more than random chance. Biological significance allows us to interpret that change and whether it is large enough to be biologically relevant. 
+
+3. If your project is not RNA-seq, what is the equivalent of a count matrix and a results table in your workflow? 
+For an eDNA metabarcoding workflow, I think the equivalent of a count matrix is the OTU/ASV table after denoising and trimming. Then the result table is the community composition or whatever diversity metrics are calculated.
 
 ## 3. Project progress
 
-<!-- What moved this week, with links to commits, files, or figures. -->
+This week, I was able to successfully get from raw reads to species assignments, producing a plot in qiime2.org. I applied a general reference database query and also corrected an error in the trimming process that was not removing the 3' end of the primer. Thanks, Steven!
 
 ## 4. Where I'm stuck
 
-<!-- Specific problems, what you tried, and any linked Help Request. Or "none". -->
+I still need to customize my reference database to western fishes. 
 
 ## 5. Next week
 
-<!-- One to three concrete, one-week-sized goals. -->
+Next week, I want to obtain the reference database used by WDFW, streamline my workflow, and produce a high quality plot of relative read counts at my test sites.
 
 - 
