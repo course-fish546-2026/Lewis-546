@@ -77,6 +77,8 @@ qiime cutadapt trim-paired \
   --i-demultiplexed-sequences demux.qza \
   --p-front-f "GTCGGTAAAACTCGTGCCAGC" \
   --p-front-r "CATAGTGGGGTATCTAATCCCAGTTTG" \
+  --p-adapter-f "CAAACTGGGATTAGATACCCCACTATG" \
+  --p-adapter-r "GCTGGCACGAGTTTTACCGAC" \
   --p-discard-untrimmed \
   --p-nextseq-trim 20 \
   --p-minimum-length 50 \
@@ -188,4 +190,26 @@ qiime taxa barplot \
   --i-taxonomy 12S-taxonomy.qza \
   --m-metadata-file sample-metadata.tsv \
   --o-visualization 12S-taxa-barplot.qzv
+```
+
+# 9. Make the plot in R
+```{bash}
+source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
+conda activate qiime2-2026.7
+cd ~/Lewis-546/output/02.1-eDNA_workflow
+
+qiime taxa collapse \
+  --i-table 12S-table.qza \
+  --i-taxonomy 12S-taxonomy.qza \
+  --p-level 6 \
+  --o-collapsed-table 12S-table-level6.qza
+
+qiime tools export \
+  --input-path 12S-table-level6.qza \
+  --output-path 12S-table-level6
+
+biom convert \
+  --to-tsv \
+  -i 12S-table-level6/feature-table.biom \
+  -o 12S-table-level6.tsv
 ```
