@@ -226,15 +226,93 @@ cd ~/Lewis-546/output/02.1-eDNA_workflow
 qiime taxa collapse \
   --i-table 12S-table.qza \
   --i-taxonomy 12S-taxonomy.qza \
-  --p-level 6 \
-  --o-collapsed-table 12S-table-level6.qza
+  --p-level 7 \
+  --o-collapsed-table 12S-table-level7.qza
 
 qiime tools export \
-  --input-path 12S-table-level6.qza \
-  --output-path 12S-table-level6
+  --input-path 12S-table-level7.qza \
+  --output-path 12S-table-level7
 
 biom convert \
   --to-tsv \
-  -i 12S-table-level6/feature-table.biom \
-  -o 12S-table-level6.tsv
+  -i 12S-table-level7/feature-table.biom \
+  -o 12S-table-level7.tsv
+```
+
+Load packages
+```{r, verbose = FALSE}
+library(readr)
+library(tidyverse)
+```
+
+Read in the data
+```{r}
+counts <- read_tsv("../output/02.1-eDNA_workflow/12S-table-level7.tsv", skip = 1)
+```
+Clean up and plot
+```{r}
+# Rename column one to taxon
+names(counts)[1] <- "taxon"
+
+# Create a family column
+counts$family <- ""
+
+# 2. Shorten each name to its last named level
+#    "d__Eukaryota;sgr__Obazoa;dv__Opisthokonta;dvs__Metazoa;c__Arthropoda" -> "Arthropoda"
+counts$taxon <- gsub(";__", "", counts$taxon)        # drop empty levels
+
+# Pull family before taxon (lowest level)
+counts$family <- sub("^([^;]+;){4}([^;]+).*", "\\2", counts$taxon)
+
+counts$taxon <- sub(".*;", "", counts$taxon)         # keep the last level
+counts$taxon <- sub("^[a-z]+__", "", counts$taxon)   # drop the "c__" prefix
+
+# Assign cottidae as taxon to for all sculpins - issues with this primer in differentiating species
+# And sum their reads
+counts <- counts %>% 
+  mutate(taxon = if_else(family == "Cottidae", family, taxon))
+
+# 3. Make it "long": one row per sample per taxon
+long <- counts %>%
+  pivot_longer(-c(taxon, family), names_to = "sample", values_to = "reads")
+
+# Sum all the reads for cottidae taxon
+long <- long %>% 
+  group_by(taxon, sample) %>% 
+  summarise(reads = sum(reads), .groups = "drop")
+
+
+# Combine all groups
+
+# 4. Turn read counts into percent of each sample's reads
+long <- long %>%
+  group_by(sample) %>%
+  mutate(percent = 100 * reads / sum(reads)) %>%
+  ungroup()
+
+# 5. Keep the 10 most common groups; lump the rest into "Other"
+top10 <- long %>%
+  group_by(taxon) %>%
+  summarise(total = sum(percent)) %>%
+  slice_max(total, n = 10) %>%
+  pull(taxon)
+
+long$taxon <- ifelse(long$taxon %in% top10, long$taxon, "Other")
+
+# 6. Add the site, taken from the sample name
+long$site <- paste0("Site ",substr(long$sample, 1, 5))
+
+# 7. Plot
+relative_read_plot <- ggplot(long, aes(x = sample, y = percent, fill = taxon)) +
+  geom_col() +
+  facet_wrap(~ site, scales = "free_x") +
+  labs(x = "Sample", y = "Percent of reads", fill = "Group") +
+  scale_fill_brewer(palette = "Set3") +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+relative_read_plot
+```
+Save the plot
+```{r}
+ggsave(filename = "../output/graphics/slice_relative_read_abundance.png", relative_read_plot, width = 8, height = 8, dpi = 600)
 ```
