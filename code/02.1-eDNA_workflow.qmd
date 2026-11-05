@@ -125,39 +125,64 @@ qiime metadata tabulate \
   --o-visualization 12S-dada2-stats.qzv
 ```
 
-# 7. Download reference database
-Currently, working from scratch NCBI 12S query. TODO: use reference database used by WDFW
+# 7. Import and clean reference database
+Using a custom 12S reference database developed by Gold et al. 2023 and used by WDFW during bioinformatics workflows (Wolf et al. 2026).
 
+<!-- ```{bash} -->
+<!-- source /opt/anaconda/anaconda3/etc/profile.d/conda.sh -->
+<!-- conda activate qiime2-2026.7 -->
+<!-- mkdir -p ~/Lewis-546/data/reference -->
+<!-- cd ~/Lewis-546/data/reference -->
+
+<!-- # 1. Download 12S / mitogenome records plus taxonomy from NCBI -->
+<!-- qiime rescript get-ncbi-data \ -->
+<!--   --p-query '(12S[Title] OR "12S ribosomal RNA"[Title] OR (mitochondrion[Title] AND complete genome[Title])) AND (Actinopterygii[Organism] OR Chondrichthyes[Organism])' \ -->
+<!--   --p-ranks domain phylum class order family genus species \ -->
+<!--   --o-sequences ncbi-12S-seqs.qza \ -->
+<!--   --o-taxonomy ncbi-12S-taxa.qza -->
+
+<!--   # 2. Pull out just the MiFish-U amplicon (~170 bp) -->
+<!-- qiime feature-classifier extract-reads \ -->
+<!--   --i-sequences ncbi-12S-seqs.qza \ -->
+<!--   --p-f-primer GTCGGTAAAACTCGTGCCAGC \ -->
+<!--   --p-r-primer CATAGTGGGGTATCTAATCCCAGTTTG \ -->
+<!--   --p-min-length 140 --p-max-length 220 \ -->
+<!--   --o-reads mifish-ref-seqs.qza \ -->
+<!--   --o-read-extraction-stats mifish-ref-stats.qza -->
+
+<!--   # 3. Remove duplicate sequences -->
+<!-- qiime rescript dereplicate \ -->
+<!--   --i-sequences mifish-ref-seqs.qza \ -->
+<!--   --i-taxa ncbi-12S-taxa.qza \ -->
+<!--   --p-mode uniq \ -->
+<!--   --o-dereplicated-sequences mifish-ref-seqs-derep.qza \ -->
+<!--   --o-dereplicated-taxa mifish-ref-taxa-derep.qza -->
+
+<!-- ``` -->
+Import reference sequences and taxonomy into QIIME2 formated artifacts
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-mkdir -p ~/Lewis-546/data/reference
-cd ~/Lewis-546/data/reference
+mkdir -p ~/Lewis-546/data/reference/custom
+cd ~/Lewis-546/data/reference/custom
 
-# 1. Download 12S / mitogenome records plus taxonomy from NCBI
-qiime rescript get-ncbi-data \
-  --p-query '(12S[Title] OR "12S ribosomal RNA"[Title] OR (mitochondrion[Title] AND complete genome[Title])) AND (Actinopterygii[Organism] OR Chondrichthyes[Organism])' \
-  --p-ranks domain phylum class order family genus species \
-  --o-sequences ncbi-12S-seqs.qza \
-  --o-taxonomy ncbi-12S-taxa.qza
+qiime tools import \
+  --input-path ~/Lewis-546/data/reference/custom/12S_expanded/derep_and_clean_db/12S_expanded_derep_and_clean.fasta \
+  --output-path ~/Lewis-546/data/reference/custom/12S_expanded_derep_and_clean.qza \
+  --type 'FeatureData[Sequence]'
   
-  # 2. Pull out just the MiFish-U amplicon (~170 bp)
-qiime feature-classifier extract-reads \
-  --i-sequences ncbi-12S-seqs.qza \
-  --p-f-primer GTCGGTAAAACTCGTGCCAGC \
-  --p-r-primer CATAGTGGGGTATCTAATCCCAGTTTG \
-  --p-min-length 140 --p-max-length 220 \
-  --o-reads mifish-ref-seqs.qza \
-  --o-read-extraction-stats mifish-ref-stats.qza
-  
-  # 3. Remove duplicate sequences
-qiime rescript dereplicate \
-  --i-sequences mifish-ref-seqs.qza \
-  --i-taxa ncbi-12S-taxa.qza \
-  --p-mode uniq \
-  --o-dereplicated-sequences mifish-ref-seqs-derep.qza \
-  --o-dereplicated-taxa mifish-ref-taxa-derep.qza
+# Clean up the formating of the taxonomy list (remove quotations and ensure tab separated)
+sed 's/"//g' 12S_expanded/derep_and_clean_db/12S_expanded_derep_and_clean_taxonomy.txt | sed 's/^[[:space:]]*//; s/[[:space:]]\{1,\}/\t/g' > 12S_expanded_cleaned_taxonomy.tsv
 
+awk -F'\t' 'BEGIN{OFS="\t"} {tax=$2; for(i=3; i<=NF; i++) tax=tax"_"$i; print $1, tax}' ~/Lewis-546/data/reference/custom/12S_expanded_cleaned_taxonomy.tsv > ~/Lewis-546/data/reference/custom/12S_expanded_fixed_taxonomy.tsv
+
+
+# Now import that file as a qiime artifact
+qiime tools import \
+  --input-path ~/Lewis-546/data/reference/custom/12S_expanded_fixed_taxonomy.tsv \
+  --output-path ~/Lewis-546/data/reference/custom/12S_expanded_fixed_taxonomy.qza \
+  --type 'FeatureData[Taxonomy]' \
+  --input-format HeaderlessTSVTaxonomyFormat \
 ```
 
 # 8. Name ASVs (taxonomy)
@@ -168,9 +193,9 @@ cd ~/Lewis-546/output/02.1-eDNA_workflow
 
 qiime feature-classifier classify-consensus-vsearch \
   --i-query 12S-rep-seqs.qza \
-  --i-reference-reads ~/Lewis-546/data/reference/mifish-ref-seqs-derep.qza \
-  --i-reference-taxonomy ~/Lewis-546/data/reference/mifish-ref-taxa-derep.qza \
-  --p-perc-identity 0.90 \
+  --i-reference-reads ~/Lewis-546/data/reference/custom/12S_expanded_derep_and_clean.qza \
+  --i-reference-taxonomy ~/Lewis-546/data/reference/custom/12S_expanded_fixed_taxonomy.qza \
+  --p-perc-identity 0.99 \
   --p-maxrejects all \
   --p-maxaccepts 10 \
   --p-strand both \
