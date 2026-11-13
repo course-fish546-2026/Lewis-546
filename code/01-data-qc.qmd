@@ -8,8 +8,8 @@ editor: visual
 Run a checksum on fastq files and fastq key
 
 ```{bash}
-md5sum data/raw/MiFish_PE_fastq/* > data/md5_fastq.txt
-md5sum data/raw/fastq_key_2023_chehalis_metabarcoding_leading_edge.xlsx > data/md5_key.txt
+md5sum data/raw/MiFish_PE_fastq/* > data/checksums/md5_fastq.txt
+md5sum data/raw/fastq_key_2023_chehalis_metabarcoding_leading_edge.xlsx > data/checksums/md5_key.txt
 ```
 
 Select just one site (13033JW) to run fastq on. Filter the correct fastq files based on the key and chosen site. I am doing this in R, because I do not know how to do it in bash.
