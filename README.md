@@ -14,16 +14,19 @@ By Week 10 I will have: a figure showing the relative read abundance of the Cheh
 |---|---|
 | `code/` | Scripts and functions that turn data into output |
 | `data/raw/` | Raw inputs. **Never committed.** Source and checksums recorded in `data/README.md` |
-| `data/processed/` | Small derived tables that are safe to commit |
-| `output/` | Tables and figures written by code, one subfolder per week (`output/week03/`) |
+| `data/reference/` | Reference database downloaded from Gold et al. 2023 (https://zenodo.org/records/7908865) |
+| `output/` | Tables and figures written by code, one subfolder per week or code file (`output/week03/`) |
 | `notebooks/` | One Quarto entry per week: `week01.qmd`, `week02.qmd`, … (start from `_template.qmd`) |
 | `docs/` | Final report |
-| `fish546.Rproj` | RStudio project file. Open it (**File → Open Project…**) every time you start work |
+| `presentations/` | Slides for presentations given during the course |
+| `Lewis-546.Rproj` | RStudio project file. Open it (**File → Open Project…**) every time you start work |
 
 ## Reproducing
 
-<Fill in at the end: platforms used, software and container versions, how to rerun the final figure from raw input.>
+Project analyses and plotting require QIIME2 and R Tidyverse. Running `code/02.1-eDNA_workflow.qmd` will produce the final figure after QC and filtering steps. You may run `code/01-data-qc.qmd` as a preliminary step to confirm data look as you expect them to, but it is not necessary to produce the final figure.
 
 ## Data availability
+
+Raw data live in `data/raw`, reference database lives in `data/reference`. Checksums live in `data/checksums`
 
 <Where the raw data live, how they were named, and where the checksums are.>
