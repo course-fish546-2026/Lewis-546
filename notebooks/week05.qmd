@@ -22,7 +22,7 @@ It shows that the two features intersect and MAY have some interaction. However,
 
 3. What is the clearest current result, diagnostic, or proof-of-work you can show in your mid-quarter update?
 This week, I was able to produce the following plot of relative read frequency for three replicates at the same site.
-![read frequency plot](../output/graphics/slice_relative_read_abundance.png)
+![read frequency plot](../output/02.1-eDNA_workflow/graphics/slice_relative_read_abundance.png)
 
 
 
