@@ -5,6 +5,8 @@ editor: visual
 
 ## This script runs a preliminary workflow for Chehalis River eDNA
 
+# Prior to anything, open the Rproj file. Relative folder paths will not work otherwise.
+
 # Run checksums to ensure data are the same. Stop if not.
 ```{bash}
 # Stop chunk if not the same
@@ -55,11 +57,11 @@ cat sample-metadata.tsv
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd ~/Lewis-546/output/02.1-eDNA_workflow
+cd output/02.1-eDNA_workflow
 
 qiime tools import \
   --type 'SampleData[PairedEndSequencesWithQuality]' \
-  --input-path ~/Lewis-546/output/02.1-eDNA_workflow/manifest.tsv \
+  --input-path output/02.1-eDNA_workflow/manifest.tsv \
   --input-format PairedEndFastqManifestPhred33V2 \
   --output-path demux.qza
 ```
@@ -69,7 +71,7 @@ qiime tools import \
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd ~/Lewis-546/output/02.1-eDNA_workflow
+cd output/02.1-eDNA_workflow
 
 qiime demux summarize \
   --i-data demux.qza \
@@ -81,7 +83,7 @@ qiime demux summarize \
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd ~/Lewis-546/output/02.1-eDNA_workflow
+cd output/02.1-eDNA_workflow
 
 qiime cutadapt trim-paired \
   --i-demultiplexed-sequences demux.qza \
@@ -110,7 +112,7 @@ qiime cutadapt trim-paired \
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd ~/Lewis-546/output/02.1-eDNA_workflow
+cd output/02.1-eDNA_workflow
 
 qiime dada2 denoise-paired \
   --i-demultiplexed-seqs 12S-demux.qza \
@@ -128,7 +130,7 @@ Convert dada2 output into a report
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd ~/Lewis-546/output/02.1-eDNA_workflow
+cd output/02.1-eDNA_workflow
 
 qiime metadata tabulate \
   --m-input-file 12S-dada2-stats.qza \
@@ -144,24 +146,24 @@ Import reference sequences and taxonomy into QIIME2 formated artifacts
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-mkdir -p ~/Lewis-546/data/reference/custom
-cd ~/Lewis-546/data/reference/custom
+mkdir -p data/reference/custom
+cd data/reference/custom
 
 qiime tools import \
-  --input-path ~/Lewis-546/data/reference/custom/12S_expanded/derep_and_clean_db/12S_expanded_derep_and_clean.fasta \
-  --output-path ~/Lewis-546/data/reference/custom/12S_expanded_derep_and_clean.qza \
+  --input-path data/reference/custom/12S_expanded/derep_and_clean_db/12S_expanded_derep_and_clean.fasta \
+  --output-path data/reference/custom/12S_expanded_derep_and_clean.qza \
   --type 'FeatureData[Sequence]'
   
 # Clean up the formating of the taxonomy list (remove quotations and ensure tab separated)
 sed 's/"//g' 12S_expanded/derep_and_clean_db/12S_expanded_derep_and_clean_taxonomy.txt | sed 's/^[[:space:]]*//; s/[[:space:]]\{1,\}/\t/g' > 12S_expanded_cleaned_taxonomy.tsv
 
-awk -F'\t' 'BEGIN{OFS="\t"} {tax=$2; for(i=3; i<=NF; i++) tax=tax"_"$i; print $1, tax}' ~/Lewis-546/data/reference/custom/12S_expanded_cleaned_taxonomy.tsv > ~/Lewis-546/data/reference/custom/12S_expanded_fixed_taxonomy.tsv
+awk -F'\t' 'BEGIN{OFS="\t"} {tax=$2; for(i=3; i<=NF; i++) tax=tax"_"$i; print $1, tax}' data/reference/custom/12S_expanded_cleaned_taxonomy.tsv > data/reference/custom/12S_expanded_fixed_taxonomy.tsv
 
 
 # Now import that file as a qiime artifact
 qiime tools import \
-  --input-path ~/Lewis-546/data/reference/custom/12S_expanded_fixed_taxonomy.tsv \
-  --output-path ~/Lewis-546/data/reference/custom/12S_expanded_fixed_taxonomy.qza \
+  --input-path data/reference/custom/12S_expanded_fixed_taxonomy.tsv \
+  --output-path data/reference/custom/12S_expanded_fixed_taxonomy.qza \
   --type 'FeatureData[Taxonomy]' \
   --input-format HeaderlessTSVTaxonomyFormat \
 ```
@@ -171,12 +173,12 @@ qiime tools import \
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd ~/Lewis-546/output/02.1-eDNA_workflow
+cd output/02.1-eDNA_workflow
 
 qiime feature-classifier classify-consensus-vsearch \
   --i-query 12S-rep-seqs.qza \
-  --i-reference-reads ~/Lewis-546/data/reference/custom/12S_expanded_derep_and_clean.qza \
-  --i-reference-taxonomy ~/Lewis-546/data/reference/custom/12S_expanded_fixed_taxonomy.qza \
+  --i-reference-reads data/reference/custom/12S_expanded_derep_and_clean.qza \
+  --i-reference-taxonomy data/reference/custom/12S_expanded_fixed_taxonomy.qza \
   --p-perc-identity 0.99 \
   --p-maxrejects all \
   --p-maxaccepts 10 \
@@ -191,7 +193,7 @@ qiime feature-classifier classify-consensus-vsearch \
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd ~/Lewis-546/output/02.1-eDNA_workflow
+cd output/02.1-eDNA_workflow
 
 qiime taxa barplot \
   --i-table 12S-table.qza \
@@ -205,7 +207,7 @@ qiime taxa barplot \
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd ~/Lewis-546/output/02.1-eDNA_workflow
+cd output/02.1-eDNA_workflow
 
 qiime taxa collapse \
   --i-table 12S-table.qza \
