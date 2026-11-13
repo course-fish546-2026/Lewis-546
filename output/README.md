@@ -1,3 +1,3 @@
 # output/
 
-Tables and figures written by code, one subfolder per week (`output/week03/`). If it is in your notebook entry, the file behind it should be here.
+The output folder contains the products from each corresponding code file. For example, 'code/02.1-eDNA_workflow.qmd' writes to 'output/02.1-eDNA_workflow'
