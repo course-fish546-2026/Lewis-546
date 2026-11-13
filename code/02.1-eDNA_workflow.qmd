@@ -139,60 +139,6 @@ qiime metadata tabulate \
 
 Using a custom 12S reference database developed by Gold et al. 2023 and used by WDFW during bioinformatics workflows (Wolf et al. 2026).
 
-<!-- ```{bash} -->
-
-<!-- source /opt/anaconda/anaconda3/etc/profile.d/conda.sh -->
-
-<!-- conda activate qiime2-2026.7 -->
-
-<!-- mkdir -p ~/Lewis-546/data/reference -->
-
-<!-- cd ~/Lewis-546/data/reference -->
-
-<!-- # 1. Download 12S / mitogenome records plus taxonomy from NCBI -->
-
-<!-- qiime rescript get-ncbi-data \ -->
-
-<!--   --p-query '(12S[Title] OR "12S ribosomal RNA"[Title] OR (mitochondrion[Title] AND complete genome[Title])) AND (Actinopterygii[Organism] OR Chondrichthyes[Organism])' \ -->
-
-<!--   --p-ranks domain phylum class order family genus species \ -->
-
-<!--   --o-sequences ncbi-12S-seqs.qza \ -->
-
-<!--   --o-taxonomy ncbi-12S-taxa.qza -->
-
-<!--   # 2. Pull out just the MiFish-U amplicon (~170 bp) -->
-
-<!-- qiime feature-classifier extract-reads \ -->
-
-<!--   --i-sequences ncbi-12S-seqs.qza \ -->
-
-<!--   --p-f-primer GTCGGTAAAACTCGTGCCAGC \ -->
-
-<!--   --p-r-primer CATAGTGGGGTATCTAATCCCAGTTTG \ -->
-
-<!--   --p-min-length 140 --p-max-length 220 \ -->
-
-<!--   --o-reads mifish-ref-seqs.qza \ -->
-
-<!--   --o-read-extraction-stats mifish-ref-stats.qza -->
-
-<!--   # 3. Remove duplicate sequences -->
-
-<!-- qiime rescript dereplicate \ -->
-
-<!--   --i-sequences mifish-ref-seqs.qza \ -->
-
-<!--   --i-taxa ncbi-12S-taxa.qza \ -->
-
-<!--   --p-mode uniq \ -->
-
-<!--   --o-dereplicated-sequences mifish-ref-seqs-derep.qza \ -->
-
-<!--   --o-dereplicated-taxa mifish-ref-taxa-derep.qza -->
-
-<!-- ``` -->
-
 Import reference sequences and taxonomy into QIIME2 formated artifacts
 
 ```{bash}
@@ -287,7 +233,7 @@ library(tidyverse)
 Read in the data
 
 ```{r}
-counts <- read_tsv("../output/02.1-eDNA_workflow/12S-table-level7.tsv", skip = 1)
+counts <- read_tsv("output/02.1-eDNA_workflow/12S-table-level7.tsv", skip = 1)
 ```
 
 Clean up and plot
@@ -358,5 +304,5 @@ relative_read_plot
 Save the plot
 
 ```{r}
-ggsave(filename = "../output/graphics/slice_relative_read_abundance.png", relative_read_plot, width = 8, height = 8, dpi = 600)
+ggsave(filename = "output/02.1-eDNA_workflow/graphics/slice_relative_read_abundance.png", relative_read_plot, width = 8, height = 8, dpi = 600)
 ```
