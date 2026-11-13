@@ -1,0 +1,35 @@
+---
+title: "Week 06 — Variants and Population Signals"
+author: "Pat Lewis"
+date: today
+---
+
+## 1. This week's analysis
+
+The info and format fields provide information on what each field contains. In this case, it describes whether the data contains info on allele depth, allele frequency, etc. Since there are no quality scores, we cannot filter out low quality reads that, potentially altering our conclusions. Changing the filter led to only keeping 64 of 213 SNPs, resulting in only 7 strongly different SNPs vs 19 in the original. 10 is very low sample size. I would want more samples and ensure they are representative of the site conditions. This would allow us to better characterize the variability within a site and draw stronger conclusions about differences between sites.
+
+I used R and raven for this analysis.
+
+## 2. Reflection questions
+
+
+1.  What does a variant call represent?
+A variant call represents how different a sequence is from the reference genome.
+2.  How can read depth, genotype quality, or filtering thresholds change a biological interpretation?
+All of these decisions can affect biological interpretations. For example, we observed that changing the filtering thresholds to be more conservative led to a lower number of SNPs we considered to be strongly different. This might lead us to conclude that the two populations are the same when they are truly different.
+3.  What is your strongest current project output, and what is the riskiest step remaining?
+Strongest output is a barplot of relative read frequency for the top 10 ost common species in my samples. Riskiest step is upscaling to the entire sample set.
+
+## 3. Project progress
+
+I cleaned up my repo, edited README files, and corrected file paths. This produced a more organized repo that is better positioned to scale my analysis.
+
+## 4. Where I'm stuck
+
+None.
+
+## 5. Next week
+
+Scale up to more sites. Include diversity metrics calculations as a function of river kilometer.
+
+-   

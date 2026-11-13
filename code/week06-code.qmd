@@ -1,0 +1,99 @@
+
+#1. Download the VCF and the population map
+```{r}
+dir.create("data/week06", recursive = TRUE, showWarnings = FALSE)
+dir.create("output/week06", recursive = TRUE, showWarnings = FALSE)
+
+base <- "https://raw.githubusercontent.com/course-fish546-2026/Roberts-546/main"
+download.file(paste0(base, "/output/04-stacks-demo/populations/populations.snps.vcf"),
+              "data/week06/eelgrass-demo.vcf")
+download.file(paste0(base, "/data/stacks-demo/popmap.tsv"),
+              "data/week06/popmap.tsv")
+```
+
+#2. Read the header
+```{r}
+lines  <- readLines("data/week06/eelgrass-demo.vcf")
+header <- lines[startsWith(lines, "##")]
+header
+```
+
+#3. Read the variant table
+```{r}
+vcf <- read.delim("data/week06/eelgrass-demo.vcf", comment.char = "",
+                  skip = length(header), check.names = FALSE)
+names(vcf)[1] <- "CHROM"   # was "#CHROM"
+dim(vcf)                   # 213 SNPs; 9 fixed columns + 20 samples
+vcf[1:3, 1:10]
+
+samples <- names(vcf)[10:ncol(vcf)]
+popmap  <- read.delim("data/week06/popmap.tsv", header = FALSE, col.names = c("sample", "pop"))
+stopifnot(all(popmap$sample == samples))
+```
+
+4. Pull out the genotypes and depth
+```{r}
+gt <- sapply(vcf[, samples], function(x) sub(":.*", "", x))
+# Missing genotypes ("./.") have no depth, so they become NA
+dp <- suppressWarnings(sapply(vcf[, samples],
+                              function(x) as.numeric(sub("^[^:]*:([^:]*):.*", "\\1", x))))
+rownames(gt) <- rownames(dp) <- vcf$ID
+table(gt)
+
+# Count ALT alleles per genotype: 0, 1, or 2
+alt <- apply(gt, 2, function(g) c("0/0" = 0, "0/1" = 1, "1/1" = 2)[g])
+rownames(alt) <- vcf$ID
+
+colSums(is.na(alt))   # missing genotypes per sample
+```
+
+#5. Summarize each SNP
+```{r}
+snps <- data.frame(
+  id         = vcf$ID,
+  locus      = vcf$CHROM,
+  pos        = vcf$POS,
+  n_called   = rowSums(!is.na(alt)),
+  mean_depth = rowMeans(dp, na.rm = TRUE),
+  alt_freq   = rowSums(alt, na.rm = TRUE) / (2 * rowSums(!is.na(alt)))
+)
+snps$maf <- pmin(snps$alt_freq, 1 - snps$alt_freq)   # minor allele frequency
+summary(snps)
+hist(snps$maf, breaks = 20, main = "Minor allele frequency", xlab = "MAF")
+```
+
+#6. Filter and count before and after
+```{r}
+keep <- snps$n_called >= 18 & snps$maf >= 0.05
+nrow(snps)   # before
+sum(keep)    # after
+table(called_18 = snps$n_called >= 18, maf_05 = snps$maf >= 0.05)
+```
+
+#7. Compare the two sites
+```{r}
+filtered <- snps[keep, ]
+is_pb <- popmap$pop == "PB"
+af <- function(a) rowSums(a, na.rm = TRUE) / (2 * rowSums(!is.na(a)))
+
+filtered$freq_PB   <- af(alt[keep, is_pb])
+filtered$freq_SJ   <- af(alt[keep, !is_pb])
+filtered$freq_diff <- abs(filtered$freq_PB - filtered$freq_SJ)
+filtered <- filtered[order(-filtered$freq_diff), ]
+head(filtered, 10)
+
+plot(filtered$freq_PB, filtered$freq_SJ, xlim = c(0, 1), ylim = c(0, 1),
+     xlab = "ALT allele frequency, PB", ylab = "ALT allele frequency, SJ",
+     pch = 19, col = ifelse(filtered$freq_diff > 0.5, "red", "grey40"))
+abline(0, 1, lty = 2)   # SNPs on this line have the same frequency at both sites
+
+write.csv(filtered, "output/week06/snp-summary-filtered.csv", row.names = FALSE)
+sum(filtered$freq_diff > 0.5)
+```
+
+
+
+
+
+
+
