@@ -7,7 +7,7 @@ date: today
 
 ## 1. This week's analysis
 
-Code for this week's analysis is located here: https://github.com/course-fish546-2026/Lewis-546/blob/main/code/02.1-eDNA_workflow.qmd
+Based on the PCA plot, the samples do not group by infected or not infected. Nor do they group by temperature. The DESeq results show 1,166 transcripts are significantly different (O.05) between the infected and non infected groups. That is 1,166 genes are being expressed differently between the groups. However, there are very few crabs in each test group. So there is a good chance we are not accurately characterizing the variability in gene expression in each group. This means we could be capturing spurious results that are not biologically meaningful.
 
 ## 2. Reflection questions
 
