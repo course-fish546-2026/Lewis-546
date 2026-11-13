@@ -27,6 +27,5 @@ Project analyses and plotting require QIIME2 and R Tidyverse. Running `code/02.1
 
 ## Data availability
 
-Raw data live in `data/raw`, reference database lives in `data/reference`. Checksums live in `data/checksums`
+Raw data live in `data/raw`, reference database lives in `data/reference`. Checksums live in `data/checksums`.
 
-<Where the raw data live, how they were named, and where the checksums are.>
