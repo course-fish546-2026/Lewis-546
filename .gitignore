@@ -3,6 +3,9 @@ data/raw/*
 !data/raw/.gitkeep
 data/reference
 
+# Large interim files
+output/02.1-eDNA_workflow/interim
+
 # Quarto / R
 /.quarto/
 *_files/

@@ -3,11 +3,12 @@ title: "02.1-eDNA_workflow"
 editor: visual
 ---
 
-## This script runs a preliminary workflow for Chehalis River eDNA
+# Chehalis River eDNA Metabarcodeing Workflow
 
-# Prior to anything, open the Rproj file. Relative folder paths will not work otherwise.
+## Prior to anything, open the Rproj file. Relative folder paths will not work otherwise.
 
-# Run checksums to ensure data are the same. Stop if not.
+## Run checksums to ensure data are the same. Stop if not.
+
 ```{bash}
 # Stop chunk if not the same
 set -e
@@ -20,22 +21,26 @@ md5sum -c data/checksums/md5_key.txt
 # Make an output directory
 
 ```{bash}
-mkdir -p ../output/02.1-eDNA_workflow
-cd ../output/02.1-eDNA_workflow
+mkdir -p output/02.1-eDNA_workflow
+
+#interim directory to hold larger files that are ignored from git
+mkdir -p output/02.1-eDNA_workflow/interim
 ```
 
 # 1. Tell QIIME 2 where the reads are and how to import them
 
-Currently using one sample - limited to one site - three reps
+Currently using one sample - limited to one site - three reps \# TODO: update to include all samples in Chehalis River
 
 ```{bash}
-cd ../output/02.1-eDNA_workflow
+cd output/02.1-eDNA_workflow
 raw=$(realpath ../../data/raw/MiFish_PE_fastq)
 
 # manifest: sample name, R1 path, R2 path
 printf "sample-id\tforward-absolute-filepath\treverse-absolute-filepath\n" > manifest.tsv
 
-for sample in 23QY076-Mi_S120 23QY077-Mi_S121 23QY078-Mi_S122; do
+# Some files were corrupted during transfer. Remove them during manifest creation.
+for sample in $(basename -s _R1_001.fastq.gz "${raw}"/*_R1_001.fastq.gz); do
+  gzip -t "${raw}/${sample}_R1_001.fastq.gz" "${raw}/${sample}_R2_001.fastq.gz" 2>/dev/null || { echo "BAD: $sample"; continue; }
   printf "%s\t%s\t%s\n" \
     "$sample" \
     "${raw}/${sample}_R1_001.fastq.gz" \
@@ -43,10 +48,14 @@ for sample in 23QY076-Mi_S120 23QY077-Mi_S121 23QY078-Mi_S122; do
 done
 
 # metadata: sample name, site
-printf "sample-id\tsite\n"          > sample-metadata.tsv
-printf "23QY076-Mi_S120\t13033JW_1\n"       >> sample-metadata.tsv
-printf "23QY077-Mi_S121\t13033JW_2\n"       >> sample-metadata.tsv
-printf "23QY078-Mi_S122\t13033JW_3\n"       >> sample-metadata.tsv
+printf "sample-id\tsite\n" > sample-metadata.tsv
+
+for r1 in "${raw}"/*_R1_001.fastq.gz; do
+    sample=$(basename "$r1" _R1_001.fastq.gz)
+    grep -qw "$sample" manifest.tsv || continue
+    site="${sample%%-*}"
+    printf '%s\t%s\n' "$sample" "$site" >> sample-metadata.tsv
+done
 
 cat manifest.tsv
 cat sample-metadata.tsv
@@ -57,13 +66,13 @@ cat sample-metadata.tsv
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd output/02.1-eDNA_workflow
+
 
 qiime tools import \
   --type 'SampleData[PairedEndSequencesWithQuality]' \
   --input-path output/02.1-eDNA_workflow/manifest.tsv \
   --input-format PairedEndFastqManifestPhred33V2 \
-  --output-path demux.qza
+  --output-path output/02.1-eDNA_workflow/interim/demux.qza
 ```
 
 # 4. Create qza file and visualize at https://view.qiime2.org/
@@ -71,7 +80,7 @@ qiime tools import \
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd output/02.1-eDNA_workflow
+cd output/02.1-eDNA_workflow/interim
 
 qiime demux summarize \
   --i-data demux.qza \
@@ -83,7 +92,7 @@ qiime demux summarize \
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd output/02.1-eDNA_workflow
+cd output/02.1-eDNA_workflow/interim
 
 qiime cutadapt trim-paired \
   --i-demultiplexed-sequences demux.qza \
@@ -239,6 +248,10 @@ counts <- read_tsv("output/02.1-eDNA_workflow/12S-table-level7.tsv", skip = 1)
 ```
 
 Clean up and plot
+
+# TODO: change plotting to consider all sites. Average reads across reps for simplicity?
+
+# TODO: think about calculating diversity metrics as a function of rkm. Maybe only do the mainstem?
 
 ```{r}
 # Rename column one to taxon

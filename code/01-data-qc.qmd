@@ -22,10 +22,10 @@ library(tidyverse)
 query <- "13033JW"
 
 # Read data
-fastq.files <- list.files(path = "../data/raw/MiFish_PE_fastq")
+fastq.files <- list.files(path = "data/raw/MiFish_PE_fastq")
 head(fastq.files)
 
-key <- readxl::read_xlsx(path = "../data/raw/fastq_key_2023_chehalis_metabarcoding_leading_edge.xlsx")
+key <- readxl::read_xlsx(path = "data/raw/fastq_key_2023_chehalis_metabarcoding_leading_edge.xlsx")
 
 # Find the WDFW ID that corresponds to our chosen site
 WDFW_ids <- key %>% 
