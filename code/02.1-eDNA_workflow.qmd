@@ -29,8 +29,6 @@ mkdir -p output/02.1-eDNA_workflow/interim
 
 # 1. Tell QIIME 2 where the reads are and how to import them
 
-Currently using one sample - limited to one site - three reps \# TODO: update to include all samples in Chehalis River
-
 ```{bash}
 cd output/02.1-eDNA_workflow
 raw=$(realpath ../../data/raw/MiFish_PE_fastq)
