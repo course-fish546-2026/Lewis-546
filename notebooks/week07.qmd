@@ -1,0 +1,34 @@
+---
+title: "Week 07 — Epigenetics and DNA Methylation"
+author: "Pat Lewis"
+date: today
+---
+
+## 1. This week's analysis
+
+None.
+
+## 2. Reflection questions
+
+<!-- The 2–3 questions from this week's lecture page, answered with reasoning. -->
+
+1. What does a genome-browser inspection add that a table alone may not show?
+A genome browser allows you to visually inspect the locations of insertions, deletions, and methylated regions. It is a way to ground truth what an analysis tells you by, for example, confirming certain regions are truly insertions.
+2. What is one way methylation results could be overinterpreted?
+One may overinterpret methylation results by only investigating a small sample size within a particular group. We know that methylation can be random at times. With small sample sizes, we may only observe a spurious random result that may not actually capture the true variability within that group, leading to incorrect inference.
+3. Which sections now exist in your draft final report, and which one is weakest?
+I have scaled up to completing bioinformatics on all of my samples. The weak part is not having completing the plotting in R.
+
+## 3. Project progress
+
+Scaled up bionformatics workflow to entire sample set.
+
+## 4. Where I'm stuck
+
+None.
+
+## 5. Next week
+
+Complete R plotting. Link samples to spatial locations. Calculate diversity metrics.
+
+- 
