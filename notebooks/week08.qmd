@@ -1,0 +1,37 @@
+---
+title: "Week 08 — eDNA Metabarcoding"
+author: "Pat Lewis"
+date: today
+---
+
+
+## 1. This week's analysis
+
+See `code/02.1-eDNA_workflow.qmd` for the code from this week's analysis. The workflow from this week's analysis is identical to what I have been working on for my project except executed using terminal commands instead of R. The stacked bar composition plot can be viewed below: 
+![read frequency plot](../output/02.1-eDNA_workflow/graphics/slice_relative_read_abundance.png)
+
+None of our field blanks contained any hits for our target taxa, reducing the likelihood of false positives from contamination.
+
+I used qiime version 2026.7.0 to run these analyses on Raven.
+
+## 2. Reflection questions
+
+1. How does marker choice affect what organisms can be detected?
+Marker choice is critical as it is what allows one to correctly differentiate between taxa within a sample. A marker that is designed for your taxa of interest is designed to be hypervariable in the target gene region between species, allowing for differentiation. However, using the incorrect marker will not give adequate resolution or give incorrect species assignments.
+2. Why are negative controls essential in eDNA metabarcoding, and what is the equivalent in your own project?
+Negative controls are what allow you to say that a species detection is actually evidence that organism occurred in your system. Without them, you may incorrectly claim an artifact of the sampling process was a species detection due to contamination or index hopping for example.
+3. The major caveat about read counts is that they do not translate to direct measures of abundance. First, DNA shedding rates can vary among organisms in a sample. Second, metabarcoding is inherently compositional, that is, it translates to relative abundance, not absolute abundance. Third, many factors affect the fate and transport of DNA in the environment. Taken together, it can be difficult to make claims about abundances of organisms from metabarcoding data. It is often safer to make inference on the organismal DNA, not necessarily the organism.
+
+## 3. Project progress
+
+Nothing concrete. Brainstorming on ways to present the scaled up dataset.
+
+## 4. Where I'm stuck
+
+I am wondering what is the best path forward for presenting my scaled up dataset.
+
+## 5. Next week
+
+Complete project.
+
+- 
