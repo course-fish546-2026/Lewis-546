@@ -3,75 +3,12 @@ title: "01-data-qc"
 editor: visual
 ---
 
-## This script runs checksum, and performs preliminary QC
+## This script runs checksums
+This operation is performed as a separate script, as it is not critical to run repeatedly in primary analysis script.
 
 Run a checksum on fastq files and fastq key
 
 ```{bash}
 md5sum data/raw/MiFish_PE_fastq/* > data/checksums/md5_fastq.txt
 md5sum data/raw/fastq_key_2023_chehalis_metabarcoding_leading_edge.xlsx > data/checksums/md5_key.txt
-```
-
-Select just one site (13033JW) to run fastq on. Filter the correct fastq files based on the key and chosen site. I am doing this in R, because I do not know how to do it in bash.
-
-```{r, verbose = FALSE}
-# Load packages
-library(tidyverse)
-
-# Set site name to be retrieved
-query <- "13033JW"
-
-# Read data
-fastq.files <- list.files(path = "data/raw/MiFish_PE_fastq")
-head(fastq.files)
-
-key <- readxl::read_xlsx(path = "data/raw/fastq_key_2023_chehalis_metabarcoding_leading_edge.xlsx")
-
-# Find the WDFW ID that corresponds to our chosen site
-WDFW_ids <- key %>% 
-  filter(str_detect(`Bag ID`, query)) %>% 
-  pull(`WDFW ID`)
-
-# Query the fastq files for those WDFW IDs we just grabbed
-id_pattern <- paste(WDFW_ids, collapse = "|")
-
-matched.files <- fastq.files[str_detect(fastq.files, id_pattern)]
-
-# Now pull those matched files and copy them to data/week02
-files.to.move <- paste0("../data/raw/MiFish_PE_fastq/", matched.files)
-files.dest <- paste0("../data/week02/", matched.files)
-
-file.copy(files.to.move, files.dest)
-```
-
-Now let's run fastqc on those samples
-
-```{bash}
-/home/shared/FastQC-0.12.1/fastqc ../data/week02/* -o ../output/week02/
-```
-
-Try multiqc - Not working
-
-```{bash}
-/home/shared/MultiQC.v1.12.dev0/multiqc ../data/week02/* -o ../output/week02/
-```
-
-```{bash}
-/home/shared/fastp -h
-```
-
-Trim one file to practice
-
-```{bash}
-/home/shared/fastp \
--i ../data/week02/23QY076-Mi_S120_R1_001.fastq \
--o ../output/week02/trimmed/trimmed_23QY076-Mi_S120_R1_001.fastq \
--I ../data/week02/23QY076-Mi_S120_R2_001.fastq \
--O ../output/week02/trimmed/trimmed_23QY076-Mi_S120_R2_001.fastq 
-```
-
-Run fastqc on it again to see the difference
-
-```{bash}
-/home/shared/FastQC-0.12.1/fastqc ../output/week02/trimmed/* -o ../output/week02/trimmed/
 ```
