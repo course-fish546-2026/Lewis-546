@@ -3,11 +3,12 @@ title: "02.1-eDNA_workflow"
 editor: visual
 ---
 
-# Chehalis River eDNA Metabarcodeing Workflow
+# Chehalis River eDNA Metabarcoding Analysis
+This script performs the cleaning, filtering, and species assignments for Chehalis River sequence data. It takes in fastq files and a reference database and outputs an R friendly file containing read counts by taxon.
 
 ## Prior to anything, open the Rproj file. Relative folder paths will not work otherwise.
 
-## Run checksums to ensure data are the same. Stop if not.
+### Run checksums to ensure data are the same. Stop if not.
 
 ```{bash}
 # Stop chunk if not the same
@@ -18,7 +19,7 @@ md5sum -c data/checksums/md5_fastq.txt
 md5sum -c data/checksums/md5_key.txt
 ```
 
-# Make an output directory
+### Make an output directory
 
 ```{bash}
 mkdir -p output/02.1-eDNA_workflow
@@ -27,7 +28,7 @@ mkdir -p output/02.1-eDNA_workflow
 mkdir -p output/02.1-eDNA_workflow/interim
 ```
 
-# 1. Tell QIIME 2 where the reads are and how to import them
+## 1. Tell QIIME 2 where the reads are and how to import them
 
 ```{bash}
 cd output/02.1-eDNA_workflow
@@ -59,7 +60,7 @@ cat manifest.tsv
 cat sample-metadata.tsv
 ```
 
-# 2. Now import reads into QIIME2
+## 2. Now import reads into QIIME2
 
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
@@ -73,7 +74,7 @@ qiime tools import \
   --output-path output/02.1-eDNA_workflow/interim/demux.qza
 ```
 
-# 4. Create qza file and visualize at https://view.qiime2.org/
+## 4. Create qza file and visualize at https://view.qiime2.org/
 
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
@@ -85,7 +86,7 @@ qiime demux summarize \
   --o-visualization demux.qzv
 ```
 
-# 5. Remove the primers - 12S MiFish-U
+## 5. Remove the primers - 12S MiFish-U
 
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
@@ -114,7 +115,7 @@ qiime cutadapt trim-paired \
   --o-visualization 12S-demux.qzv
 ```
 
-# 6. Clean up with DADA2
+## 6. Clean up with DADA2
 
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
@@ -144,7 +145,7 @@ qiime metadata tabulate \
   --o-visualization 12S-dada2-stats.qzv
 ```
 
-# 7. Import and clean reference database
+## 7. Import and clean reference database
 
 Using a custom 12S reference database developed by Gold et al. 2023 and used by WDFW during bioinformatics workflows (Wolf et al. 2026).
 
@@ -175,7 +176,7 @@ qiime tools import \
   --input-format HeaderlessTSVTaxonomyFormat \
 ```
 
-# 8. Name ASVs (taxonomy)
+## 8. Name ASVs (taxonomy)
 
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
@@ -208,7 +209,7 @@ qiime taxa barplot \
   --o-visualization output/02.1-eDNA_workflow/interim/12S-taxa-barplot.qzv
 ```
 
-# 9. Make the plot in R
+# 9. Convert to R friendly format for visualization
 
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
@@ -229,92 +230,4 @@ biom convert \
   --to-tsv \
   -i 12S-table-level7/feature-table.biom \
   -o 12S-table-level7.tsv
-```
-
-Load packages
-
-```{r, verbose = FALSE}
-library(readr)
-library(tidyverse)
-```
-
-Read in the data
-
-```{r}
-counts <- read_tsv("output/02.1-eDNA_workflow/12S-table-level7.tsv", skip = 1)
-```
-
-Clean up and plot
-
-# TODO: change plotting to consider all sites. Average reads across reps for simplicity?
-
-# TODO: think about calculating diversity metrics as a function of rkm. Maybe only do the mainstem?
-
-```{r}
-# Rename column one to taxon
-names(counts)[1] <- "taxon"
-
-# Create a family column
-counts$family <- ""
-
-# 2. Shorten each name to its last named level
-#    "d__Eukaryota;sgr__Obazoa;dv__Opisthokonta;dvs__Metazoa;c__Arthropoda" -> "Arthropoda"
-counts$taxon <- gsub(";__", "", counts$taxon)        # drop empty levels
-
-# Pull family before taxon (lowest level)
-counts$family <- sub("^([^;]+;){4}([^;]+).*", "\\2", counts$taxon)
-
-counts$taxon <- sub(".*;", "", counts$taxon)         # keep the last level
-counts$taxon <- sub("^[a-z]+__", "", counts$taxon)   # drop the "c__" prefix
-
-# Assign cottidae as taxon to for all sculpins - issues with this primer in differentiating species
-# And sum their reads
-counts <- counts %>% 
-  mutate(taxon = if_else(family == "Cottidae", family, taxon))
-
-# 3. Make it "long": one row per sample per taxon
-long <- counts %>%
-  pivot_longer(-c(taxon, family), names_to = "sample", values_to = "reads")
-
-# Sum all the reads for cottidae taxon
-long <- long %>% 
-  group_by(taxon, sample) %>% 
-  summarise(reads = sum(reads), .groups = "drop")
-
-
-# Combine all groups
-
-# 4. Turn read counts into percent of each sample's reads
-long <- long %>%
-  group_by(sample) %>%
-  mutate(percent = 100 * reads / sum(reads)) %>%
-  ungroup()
-
-# 5. Keep the 10 most common groups; lump the rest into "Other"
-top10 <- long %>%
-  group_by(taxon) %>%
-  summarise(total = sum(percent)) %>%
-  slice_max(total, n = 10) %>%
-  pull(taxon)
-
-long$taxon <- ifelse(long$taxon %in% top10, long$taxon, "Other")
-
-# 6. Add the site, taken from the sample name
-long$site <- paste0("Site ",substr(long$sample, 1, 5))
-
-# 7. Plot
-relative_read_plot <- ggplot(long, aes(x = sample, y = percent, fill = taxon)) +
-  geom_col() +
-  facet_wrap(~ site, scales = "free_x") +
-  labs(x = "Sample", y = "Percent of reads", fill = "Group") +
-  scale_fill_brewer(palette = "Set3") +
-  theme_classic() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
-relative_read_plot
-```
-
-Save the plot
-
-```{r}
-ggsave(filename = "output/02.1-eDNA_workflow/graphics/slice_relative_read_abundance.png", relative_read_plot, width = 8, height = 8, dpi = 600)
 ```
