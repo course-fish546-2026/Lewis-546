@@ -1,0 +1,33 @@
+---
+title: "Week 09 — Project Synthesis and Biological Interpretation"
+author: "Pat Lewis"
+date: today
+---
+
+
+## 1. This week's analysis
+
+NA
+
+## 2. Reflection questions
+
+1. What is the main biological claim your project can support right now?
+The fish community composition and predator composition shifts with position in the watershed (rkm).
+2. What evidence would make that claim stronger?
+Pairing the data with electrofishin or traditional fish sampling.
+3. What is the most important limitation or caveat?
+These data do not account for amplification bias among species. Therefore, it is likely that certain species are over or under represented.
+
+## 3. Project progress
+
+Reorganized repo and produced three final figures.
+
+## 4. Where I'm stuck
+
+NA.
+
+## 5. Next week
+
+Do a bit more repo cleaning, one final run to ensure reproducibility, and final report.
+
+- 
