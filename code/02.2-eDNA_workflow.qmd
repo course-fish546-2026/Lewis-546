@@ -1,0 +1,221 @@
+---
+title: "02.2-eDNA-workflow"
+editor: visual
+---
+
+# Chehalis River eDNA Metabarcoding Analysis
+
+This script tidies and produces visualizations using metabarcoding read count data from 02.1-eDNA_workflow.
+
+Load packages
+
+```{r, quiet = TRUE}
+library(readr)
+library(tidyverse)
+library(readxl)
+```
+
+### 1. Read in the data
+
+```{r}
+counts <- read_tsv("output/02.1-eDNA_workflow/interim/12S-table-level7.tsv", skip = 1)
+fastq_key <- read_excel("data/raw/fastq_key_2023_chehalis_metabarcoding_leading_edge.xlsx")
+site_dat <- read.csv("data/raw/chehalis_data.csv")
+```
+
+### 2. Turn read table into workable format and address species identifiability issues (Cottidae)
+
+```{r}
+# Rename column one to taxon
+names(counts)[1] <- "taxon"
+
+# Create a family column
+counts$family <- ""
+
+# 2. Shorten each name to its last named level
+#    "d__Eukaryota;sgr__Obazoa;dv__Opisthokonta;dvs__Metazoa;c__Arthropoda" -> "Arthropoda"
+counts$taxon <- gsub(";__", "", counts$taxon)        # drop empty levels
+
+# Pull family before taxon (lowest level)
+counts$family <- sub("^([^;]+;){4}([^;]+).*", "\\2", counts$taxon)
+
+counts$taxon <- sub(".*;", "", counts$taxon)         # keep the last level
+counts$taxon <- sub("^[a-z]+__", "", counts$taxon)   # drop the "c__" prefix
+
+# Assign cottidae as taxon to for all sculpins - issues with this primer in differentiating species
+# And sum their reads
+counts <- counts %>% 
+  mutate(taxon = if_else(family == "Cottidae", family, taxon))
+
+# 3. Make it "long": one row per sample per taxon
+long <- counts %>%
+  pivot_longer(-c(taxon, family), names_to = "sample", values_to = "reads")
+
+# Sum all the reads for cottidae taxon
+long <- long %>% 
+  group_by(taxon, sample) %>% 
+  summarise(reads = sum(reads), .groups = "drop")
+
+# Remove unassigned and other species for downstream biological interpretation
+long <- long %>% 
+  filter(taxon != "Unassigned" & 
+           taxon != "NA" & 
+           taxon != "Bos_taurus" & 
+           taxon != "Castor_canadensis")
+```
+
+
+### 3. Create site, sample key, and assign rkm
+
+```{r}
+# Create a solo site column in the fastq key
+key <- fastq_key %>% 
+  mutate(site = str_remove(`Bag ID`, "_\\d+$"))
+
+# Create a replicate column
+key <- key %>% 
+  mutate(rep = str_extract(`Bag ID`, "\\d+$")) # works for sites we are interested in but not all of others
+
+# Rename columns for easier matching and proper definition
+key <- key %>% 
+  rename(WDFW_ID = `WDFW ID`)
+
+site_dat <- site_dat %>% 
+  rename(rkm = pathlength)
+
+# Make site_dat and key site column both lowercase
+key <- key %>% 
+  mutate(site = tolower(site))
+
+site_dat <- site_dat %>% 
+  mutate(site = tolower(site))
+
+# Create a new key with applicable data
+key_dat <- left_join(key, site_dat, by = 'site')
+
+# Filter to only those with rkm as those are the sites within Chehalis Basin
+key_dat <- key_dat %>% 
+  filter(!is.na(rkm))
+
+# Round rkm
+key_dat <- key_dat %>% 
+  mutate(rkm = signif(rkm, 3))
+
+# Tidy the new key to only columns we need
+key_dat <- key_dat %>% 
+  select(WDFW_ID, Date, site, rep, gnis_name, rkm, X, Y)
+
+# Create new column in long for matching with key
+long <- long %>% 
+  mutate(WDFW_ID = str_extract(sample, "^[^-]+"))
+
+# Bind key_dat with read data and filter to only rows with site data
+dat <- left_join(long, key_dat, by = "WDFW_ID") %>% 
+  filter(!is.na(rkm))
+  
+# Average reads by site and replicate
+# Added a random select as a few sites share the same rkm - would otherwise be a problem for plotting later
+dat_avg <- dat %>% 
+  group_by(site, taxon) %>% 
+  mutate(avg_reads = mean(reads, na.rm = TRUE)) %>% 
+  ungroup() %>% 
+  distinct(site, taxon, .keep_all = TRUE) %>% 
+  group_by(rkm) %>% 
+  filter(site == unique(site)[sample.int(n_distinct(site), 1)]) %>%
+  ungroup() %>% 
+  select(-rep, reads)
+
+# Turn avg read counts into percent of each sites avg reads
+dat_avg <- dat_avg %>%
+  group_by(site) %>%
+  mutate(percent = 100 * avg_reads / sum(avg_reads)) %>%
+  ungroup()
+
+# Keep the 10 most common groups; lump the rest into "Other"
+top10 <- dat_avg %>%
+  group_by(taxon) %>%
+  summarise(total = sum(percent)) %>%
+  slice_max(total, n = 10) %>%
+  pull(taxon)
+
+dat_avg2 <- dat_avg
+
+dat_avg2$taxon <- ifelse(dat_avg2$taxon %in% top10, dat_avg2$taxon, "Other")
+
+# Translate into common names
+dat_avg2 <- dat_avg2 %>%
+  mutate(
+    common_name = case_match(
+      taxon,
+      "Cottidae"                  ~ "Sculpins",
+      "Catostomus"                ~ "Suckers",
+      "Ptychocheilus_oregonensis" ~ "Northern pikeminnow",
+      "Richardsonius_balteatus"   ~ "Redside shiner",
+      "Ambloplites_rupestris"     ~ "Rock bass",
+      "Gasterosteus_aculeatus"    ~ "Threespine stickleback",
+      "Rhinichthys"               ~ "Dace",
+      "Oncorhynchus_mykiss"       ~ "Rainbow trout / Steelhead",
+      "Lampetra_sp._CBM:ZF:17561" ~ "Lamprey",
+      "Oncorhynchus_tshawytscha"  ~ "Chinook salmon",
+      .default = "Other"
+    )
+  )
+
+# Now filter to predators only
+predators <- c(
+  "Ambloplites_rupestris" = "Rock bass",
+  "Micropterus_dolomieu" = "Smallmouth bass",
+  "Micropterus_salmoides" = "Largemouth bass",
+  "Ptychocheilus_oregonensis" = "Northern pikeminnow"
+)
+
+dat_preds <- dat_avg %>%
+  filter(taxon %in% names(predators)) %>%
+  mutate(common_name = predators[taxon])
+
+# Relative Read Plot
+relative_read_plot <- ggplot(dat_avg2, aes(x = factor(rkm), y = percent, fill = common_name)) +
+  geom_col() +
+  # facet_wrap(~ gnis_name, scales = "free_x") +
+  labs(x = "River Kilometer", y = "Average percent of reads", fill = "Group") +
+  scale_fill_brewer(palette = "Set3") +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+relative_read_plot
+
+# Predators only
+preds_plot <- ggplot(dat_preds, aes(x = factor(rkm), y = percent, fill = common_name)) +
+  geom_col() +
+  facet_wrap(~ gnis_name, scales = "free_x") +
+  labs(
+    x = "River Kilometer",
+    y = "Average percent of reads",
+    fill = "Species"
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1))
+
+# Predators by trib
+pred_trib <- ggplot(dat_preds, aes(x = factor(rkm), y = percent, fill = common_name)) +
+  geom_col() +
+  facet_wrap(~ gnis_name, scales = "free_x") +
+  labs(
+    x = "River Kilometer",
+    y = "Average percent of reads",
+    fill = "Species"
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1))
+```
+
+Save the plots
+
+```{r}
+ggsave(filename = "output/02.2-eDNA_workflow/relative_read_abundance.png", relative_read_plot, width = 8, height = 8, dpi = 600)
+
+ggsave(filename = "output/02.2-eDNA_workflow/relative_read_abundance.png", preds_plot, width = 8, height = 8, dpi = 600)
+
+ggsave(filename = "output/02.2-eDNA_workflow/relative_read_abundance.png", pred_trib, width = 8, height = 8, dpi = 600)
+```
