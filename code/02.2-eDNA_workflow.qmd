@@ -215,7 +215,7 @@ Save the plots
 ```{r}
 ggsave(filename = "output/02.2-eDNA_workflow/relative_read_abundance.png", relative_read_plot, width = 8, height = 8, dpi = 600)
 
-ggsave(filename = "output/02.2-eDNA_workflow/relative_read_abundance.png", preds_plot, width = 8, height = 8, dpi = 600)
+ggsave(filename = "output/02.2-eDNA_workflow/predator_plot.png", preds_plot, width = 8, height = 8, dpi = 600)
 
-ggsave(filename = "output/02.2-eDNA_workflow/relative_read_abundance.png", pred_trib, width = 8, height = 8, dpi = 600)
+ggsave(filename = "output/02.2-eDNA_workflow/predator_trib_plot.png", pred_trib, width = 8, height = 8, dpi = 600)
 ```
