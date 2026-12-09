@@ -4,6 +4,7 @@ editor: visual
 ---
 
 # Chehalis River eDNA Metabarcoding Analysis
+
 This script performs the cleaning, filtering, and species assignments for Chehalis River sequence data. It takes in fastq files and a reference database and outputs an R friendly file containing read counts by taxon.
 
 ## Prior to anything, open the Rproj file. Relative folder paths will not work otherwise.
@@ -214,20 +215,19 @@ qiime taxa barplot \
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
 conda activate qiime2-2026.7
-cd output/02.1-eDNA_workflow/interim
 
 qiime taxa collapse \
-  --i-table 12S-table.qza \
-  --i-taxonomy 12S-taxonomy.qza \
+  --i-table output/02.1-eDNA_workflow/interim/12S-table.qza \
+  --i-taxonomy output/02.1-eDNA_workflow/interim/12S-taxonomy.qza \
   --p-level 7 \
-  --o-collapsed-table 12S-table-level7.qza
+  --o-collapsed-table output/02.1-eDNA_workflow/interim/12S-table-level7.qza
 
 qiime tools export \
-  --input-path 12S-table-level7.qza \
-  --output-path 12S-table-level7
+  --input-path output/02.1-eDNA_workflow/interim/12S-table-level7.qza \
+  --output-path output/02.1-eDNA_workflow/interim/12S-table-level7
 
 biom convert \
   --to-tsv \
-  -i 12S-table-level7/feature-table.biom \
-  -o 12S-table-level7.tsv
+  -i output/02.1-eDNA_workflow/interim/12S-table-level7/feature-table.biom \
+  -o output/02.1-eDNA_workflow/12S-table-level7.tsv
 ```

@@ -18,7 +18,7 @@ library(readxl)
 ### 1. Read in the data
 
 ```{r}
-counts <- read_tsv("output/02.1-eDNA_workflow/interim/12S-table-level7.tsv", skip = 1)
+counts <- read_tsv("output/02.1-eDNA_workflow/12S-table-level7.tsv", skip = 1)
 fastq_key <- read_excel("data/raw/fastq_key_2023_chehalis_metabarcoding_leading_edge.xlsx")
 site_dat <- read.csv("data/raw/chehalis_data.csv")
 ```
@@ -63,7 +63,6 @@ long <- long %>%
            taxon != "Bos_taurus" & 
            taxon != "Castor_canadensis")
 ```
-
 
 ### 3. Create site, sample key, and assign rkm
 
@@ -186,7 +185,6 @@ relative_read_plot
 # Predators only
 preds_plot <- ggplot(dat_preds, aes(x = factor(rkm), y = percent, fill = common_name)) +
   geom_col() +
-  facet_wrap(~ gnis_name, scales = "free_x") +
   labs(
     x = "River Kilometer",
     y = "Average percent of reads",

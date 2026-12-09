@@ -1,0 +1,20 @@
+---
+title: "Week 10 — Final Research Compendium"
+author: "Pat Lewis"
+date: today
+---
+
+## 1. This week's analysis
+
+Producing final compendium.
+
+## 2. Reflection questions
+
+1. What is the strongest result from your project?
+The strongest result is scaling up the relative read abundances to all the sites available. This provides a preliminary understanding of the fish community composition along the Chehalis River, WA.
+2. What would you do next with four more weeks?
+Given more time, I would begin trying to correct for amplification bias in the metabarcoding data. This would strenghthen claims on the tru relative fish abundance in the river.
+3. Which part of your workflow is most reproducible, and which is least?
+I believe most, if not all, of the workflow is reproducible as it all relies on relative file paths. The least reproducible part is obtaining the original data files. I also stored larger tables in interim locations that are not committed to github due to size limitations.
+
+- 

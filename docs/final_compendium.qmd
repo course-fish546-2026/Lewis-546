@@ -1,0 +1,153 @@
+---
+title: "Chehalis River Metabarcoding" 
+editor: visual
+author: "Pat Lewis"
+date: today
+---
+
+## Introduction
+
+Salmon populations are witnessing substantial declines across many parts of their native ranges, leading to heightened concerns regarding their future persistence (Ruckelshaus et al. 2002, Dadswell et al. 2022). Among the many freshwater stressors threatening the long-term viability and recovery of salmon (Lamborn et al. 2025), impacts associated with predation are a persistent and growing challenge (Sanderson et al. 2009, Olden et al. 2026). Native and nonnative fishes are increasingly cited as a significant source of mortality in the redd (nest) through freshwater rearing and smolt outmigration (Wells et al. 2025).
+
+A fundamental step toward effective multi-predator management for salmon conservation is a riverscape understanding of the distribution of predaceous fish species in spawning, rearing, and outmigration habitats (Falkegård et al. 2023, Wells et al. 2025). The spatial distribution of predators across heterogeneous landscapes creates gradients of encounter risk for prey, a concept formalized as the landscape of fear and applied predominantly in terrestrial systems (Laundre et al. 2010). Mapping of predator assemblage composition is also possible in rivers and can be supported by traditional sampling techniques (seining, electrofishing, snorkeling) that can require significant time and effort at large scales (Lawrence et al. 2012). However, molecular approaches such as environmental DNA (eDNA) metabarcoding offer a promising alternative for rapidly characterizing multi-species occurrence patterns across broad geographic scales. (Ruppert et al. 2019). Thus, eDNA provides an effective tool for characterizing multi-species predator distributions across riverine ecosystems. (Bonk et al. 2024).
+
+Management solutions for range-expanding native and nonnative fish predators are predicated on a robust understanding of potential contact points where direct interactions between salmon and their predators are most likely to occur (Wells et al. 2025). The Chehalis River Basin (Washington, USA) exemplifies this challenge, with predation from nonnative rock bass (*Ambloplites rupestris*), smallmouth bass (*Micropterus dolomieu*), and largemouth bass (*Micropterus nigricans*) (hereafter collectively referred to as basses), along with native northern pikeminnow (*Ptychocheilus oregonensis*) playing a role in Chinook salmon recovery. As climate change alters thermal regimes and favors species with warmer thermal preferences, basses are expanding their leading edge into salmonid spawning and rearing habitats across the Pacific Northwest, necessitating rapid assessments of distributions (Lawrence et al. 2014, Rubenson and Olden 2017, 2020). Recent efforts have explored how the dominant piscivorous fish present in the Chehalis River Basin prey upon salmon, including significant contributions to predator diets (Winkowski et al. 2025). Together, increased ranges of nonnative fishes may amplify predation impacts now and into the future (Winkowski et al. 2026). Characterizing predation risk across riverscapes could therefore inform salmon recovery efforts and long-term habitat restoration strategies in the Chehalis River Basin and beyond (Beechie et al. 2021).
+
+I begin to characterize the distribution of the dominant predatory fish assemblage in primary Chinook salmon spawning, rearing, and outmigration habitats in the Chehalis River Basin by leveraging eDNA metabarcoding data collected across the basin. The bioinformatics analyses presented here are analogous to the methodology used in Lewis et al. (in prep.). The results from these analyses are ultimately used in a multi-species occupancy model to predict predator distributions across the basin. The remainder of this compendium focuses on the steps to develop predator composition information which is fed into the model. I also present relative read frequency plots to begin characterizing the relative abundance of the domindant predatory fishes within the basin.
+
+## Methods
+
+### Study Area
+![](../data/images/figure1.png)
+
+### Sequence Data
+
+Sequence data was obtained via the Washington Department of Fish and Wildlife Molecular Genetics Laboratory (WDFW-MGL). Briefly, sequences were generated from filtered water samples on the Chehalis River where DNA was extracted and the hypervariable region 12S rRNA gene region (forward: 5′-GTCGGTAAAACTCGTGCCAGC-3′; reverse: 5′-CATAGTGGGGTATCTAATCCCAGTTTG-3′; Miya et al. 2015) was amplified and subsequently sequenced using an Illumina NextSeq™ 1000.
+
+### Bioinformatics
+
+After creating a manifest and importing reads into QIIME2, I removed the primers using `cutadapt`.
+
+``` bash
+qiime cutadapt trim-paired \
+  --i-demultiplexed-sequences demux.qza \
+  --p-front-f "GTCGGTAAAACTCGTGCCAGC" \
+  --p-front-r "CATAGTGGGGTATCTAATCCCAGTTTG" \
+  --p-adapter-f "CAAACTGGGATTAGATACCCCACTATG" \
+  --p-adapter-r "GCTGGCACGAGTTTTACCGAC" \
+  --p-discard-untrimmed \
+  --p-nextseq-trim 20 \
+  --p-minimum-length 50 \
+  --p-cores 8 \
+  --o-trimmed-sequences 12S-demux.qza \
+  --o-stats 12S-cutadapt-stats.qza
+```
+
+Subsequently, I removed low-quality reads with `dada2`
+
+``` bash
+qiime dada2 denoise-paired \
+  --i-demultiplexed-seqs 12S-demux.qza \
+  --p-trunc-len-f 0 \
+  --p-trunc-len-r 0 \
+  --p-n-threads 16 \
+  --o-table 12S-table.qza \
+  --o-representative-sequences 12S-rep-seqs.qza \
+  --o-denoising-stats 12S-dada2-stats.qza \
+  --o-base-transition-stats 12S-dada2-error-model.qza
+```
+
+I utilized the same reference database implemented by the WDFW-MGL. The database was developed by Gold et al. 2023 which comprises 12S sequences from the NCBI nucleotide database supplemented with a custom database of Actinopterygii mitogenomes. Using the this reference database I assigned taxonomy to amplicon sequence variants (ASVs) using `vsearch` and a 99% identity.
+
+``` bash
+qiime feature-classifier classify-consensus-vsearch \
+  --i-query output/02.1-eDNA_workflow/interim/12S-rep-seqs.qza \
+  --i-reference-reads data/reference/custom/12S_expanded_derep_and_clean.qza \
+  --i-reference-taxonomy data/reference/custom/12S_expanded_fixed_taxonomy.qza \
+  --p-perc-identity 0.99 \
+  --p-maxrejects all \
+  --p-maxaccepts 10 \
+  --p-strand both \
+  --p-threads 16 \
+  --o-classification output/02.1-eDNA_workflow/interim/12S-taxonomy.qza \
+  --o-search-results output/02.1-eDNA_workflow/interim/12S-vsearch-hits.qza
+```
+
+I then converted the output to tsv file for tidying and visualization in R. Using the `tidyverse` package in R, I assigned samples to their respective site and replicate (1, 2, or 3). Species in the family *cottidae* are known to exhibit limited variablility in the 12S-MiFish primer region, limiting our ability to confidently assign species. As such, I summarized all ASVs within *cottidae* to the family level only.
+
+Nuisance reads were removed and reads were averaged across replicates at each site. Metabarcoding data are compositional by nature; therefore, I calculated the percent of total reads for downstream visualization. Sites were assigned a river kilometer (rkm) value which describes their position in the watershed relative to the outlet to Grays Harbor, WA. The top 10 most common species were retained for the entire fish community plots, while the dominant predators were selected for subsequent visualizations.
+
+## Results
+
+### Relative Read Abundance for All Fishes across Sites
+![](../output/02.2-eDNA_workflow/relative_read_abundance.png)
+
+### Percent of Reads for Dominant Predatory Fishes across Sites
+![](../output/02.2-eDNA_workflow/predator_plot.png)
+
+### Percent of Reads for Dominant Predatory Fishes across Sites by River
+![](../output/02.2-eDNA_workflow/predator_trib_plot.png)
+
+## Caveats and Limitations
+
+First, the relative read abundance plots presented above do not translate to relative abundance of actual fishes present in the river. Factors such as amplification bias can distort the relationship between relative read abundance and relative fish abundance (Shelton et al. 2023). This is perhaps most evident with northern pikeminnow, who shows as consistently dominant in the assemblage. However, electrofishing data in recent years shows the relative abundance of northern pikeminnow has decreased (Winkowski et al. 2026), contradicting the results from the metabarcoding. 
+
+Furthermore, while eDNA can be useful for characterizing biodiversity trends, the specific attribution of a detection to a site remains difficult. The mechanisms governing the fate and transport of eDNA in aquatic environments are unresolved (Brandão-Dias et al. 2025). Therefore, we cannot state that a detection translates to fish presence in the location of sample collection, but we can conservatively claim a detection likely translates to localized occurrence (Jo & Yamanaka, 2022).
+
+Finally, a note on sample size. Some files were corrupted during the transfer from WDFW-MGL, resulting in less samples presented here than are truly available.
+
+## Next Steps
+
+Following this work, I hope to correct for some of the limitations mentioned previously such as amplification bias. After those corrections, I am interested in pairing eDNA metabarcoding with electrofishing data to construct a joint model where communtiy composition is informed by both molecular and traditional sampling.
+
+## Reproducibiliy Notes
+
+Please see the repo `README.md` and respective folder `README.md`s for instructions on how to reproduce the results shown above. 
+
+## References
+
+Beechie, T. J., Fogel, C., Nicol, C., & Timpane-Padgham, B. (2021). A process-based assessment of landscape change and salmon habitat losses in the Chehalis River basin, USA. *PLOS ONE*, *16*(11), e0258251. https://doi.org/10.1371/journal.pone.0258251
+
+Bonk, E. A., Hanner, R. H., Bartlett, A. J., & Tetreault, G. R. (2024). Environmental DNA metabarcoding detects predators at higher rates than electrofishing. *Environmental DNA*, *6*(5), e70019. https://doi.org/10.1002/edn3.70019
+
+Brandão-Dias, P. F., Allan, E. A., Snyder, E. D., Guillemette, R., Sassoubre, L., Thalinger, B., … Theroux, S. (2025). Fate and transport of environmental DNA: Mapping the knowns and unknowns. *Research Square*. https://doi.org/10.21203/rs.3.rs-8329740/v1
+
+Dadswell, M., Spares, A., Reader, J., McLean, M., McDermott, T., Samways, K., & Lilly, J. (2022). The decline and impending collapse of the Atlantic salmon (*Salmo salar*) population in the North Atlantic Ocean: A review of possible causes. *Reviews in Fisheries Science & Aquaculture*, *30*(2), 215–258. https://doi.org/10.1080/23308249.2021.1937044
+
+Falkegård, M., Lennox, R. J., Thorstad, E. B., Einum, S., Fiske, P., Garmo, Ø. A., … Forseth, T. (2023). Predation of Atlantic salmon across ontogenetic stages and impacts on populations. *Canadian Journal of Fisheries and Aquatic Sciences*, *80*(10), 1696–1713. https://doi.org/10.1139/cjfas-2023-0029
+
+Gold, Z., Curd, E., Gallego, R., Gal, L., & Nielsen, S. (2023). *rCRUX generated MiFish Universal 12S expanded reference database* (Version 2) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.8409202
+
+Jo, T., & Yamanaka, H. (2022). Meta-analyses of environmental DNA downstream transport and deposition in relation to hydrogeography in riverine environments. *Freshwater Biology*, *67*(8), 1333–1343. https://doi.org/10.1111/fwb.13920
+
+Lamborn, C. C., Ohlberger, J., Walsworth, T. E., Westley, P. A. H., Cunningham, C. J., Wynsma, S., & Smith, J. W. (2025). A synthesis of factors related to trends in abundance and demography of Alaska Chinook salmon (*Oncorhynchus tshawytscha*, Salmonidae): Implications for research, management, and policy. *Fish and Fisheries*, *26*(4), 520–532. https://doi.org/10.1111/faf.12895
+
+Laundre, J. W., Hernandez, L., & Ripple, W. J. (2010). The landscape of fear: Ecological implications of being afraid. *The Open Ecology Journal*, *3*(3), 1–7. https://doi.org/10.2174/1874213001003030001
+
+Lawrence, D. J., Olden, J. D., & Torgersen, C. E. (2012). Spatiotemporal patterns and habitat associations of smallmouth bass (*Micropterus dolomieu*) invading salmon-rearing habitat. *Freshwater Biology*, *57*(9), 1929–1946. https://doi.org/10.1111/j.1365-2427.2012.02847.x
+
+Lawrence, D. J., Stewart-Koster, B., Olden, J. D., Ruesch, A. S., Torgersen, C. E., Lawler, J. J., … Crown, J. K. (2014). The interactive effects of climate change, riparian management, and a nonnative predator on stream-rearing salmon. *Ecological Applications*, *24*(4), 895–912. https://doi.org/10.1890/13-0753.1
+
+Miya, M., Sato, Y., Fukunaga, T., Sado, T., Poulsen, J. Y., Sato, K., … Iwasaki, W. (2015). MiFish, a set of universal PCR primers for metabarcoding environmental DNA from fishes: Detection of more than 230 subtropical marine species. *Royal Society Open Science*, *2*(7), 150088. https://doi.org/10.1098/rsos.150088
+
+Olden, J. D., Berghout, P., & Vaage, C. (2026). Crayfish threats to salmonids: A synthesis of current knowledge and research priorities. *Water Biology and Security*, 100658. https://doi.org/10.1016/j.watbs.2026.100658
+
+Rubenson, E. S., & Olden, J. D. (2017). Dynamism in the upstream invasion edge of a freshwater fish exposes range boundary constraints. *Oecologia*, *184*(2), 453–467. https://doi.org/10.1007/s00442-017-3885-5
+
+Rubenson, E. S., & Olden, J. D. (2020). An invader in salmonid rearing habitat: Current and future distributions of smallmouth bass (*Micropterus dolomieu*) in the Columbia River Basin. *Canadian Journal of Fisheries and Aquatic Sciences*, *77*(2), 314–325. https://doi.org/10.1139/cjfas-2018-0357
+
+Ruckelshaus, M. H., Levin, P., Johnson, J. B., & Kareiva, P. M. (2002). The Pacific salmon wars: What science brings to the challenge of recovering species. *Annual Review of Ecology and Systematics*, *33*(1), 665–706. https://doi.org/10.1146/annurev.ecolsys.33.010802.150504
+
+Ruppert, K. M., Kline, R. J., & Rahman, M. S. (2019). Past, present, and future perspectives of environmental DNA (eDNA) metabarcoding: A systematic review in methods, monitoring, and applications of global eDNA. *Global Ecology and Conservation*, *17*, e00547. https://doi.org/10.1016/j.gecco.2019.e00547
+
+Sanderson, B. L., Barnas, K. A., & Rub, A. M. W. (2009). Nonindigenous species of the Pacific Northwest: An overlooked risk to endangered salmon? *BioScience*, *59*(3), 245–256. https://doi.org/10.1525/bio.2009.59.3.9
+
+Shelton, A. O., Gold, Z. J., Jensen, A. J., D'Agnese, E., Andruszkiewicz Allan, E., Van Cise, A., … Kelly, R. P. (2023). Toward quantitative metabarcoding. *Ecology*, *104*(2), e3906. https://doi.org/10.1002/ecy.3906
+
+Wells, B. K., Huff, D. D., Quinn, T. P., Santora, J. A., Gomes, D. G. E., Vasbinder, K., … Trudel, M. (2025). When, where, and why salmon become vulnerable to predation. *ICES Journal of Marine Science*, *82*(9), fsaf162. https://doi.org/10.1093/icesjms/fsaf162
+
+Winkowski, J. J., Claiborne, A., & Olden, J. D. (2026). Climate-driven shifts in stream temperature and discharge favor nonnative bass in a salmon-bearing watershed. *North American Journal of Fisheries Management*, vqag082. https://doi.org/10.1093/najfmt/vqag082
+
+Winkowski, J. J., Crosson, L. M., & Olden, J. D. (2025). Unraveling multipredator impacts in salmon-bearing rivers using quantitative DNA metabarcoding. *Ecological Applications*, *35*(8), e70158. https://doi.org/10.1002/eap.70158
+
+
