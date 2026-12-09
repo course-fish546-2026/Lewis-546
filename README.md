@@ -1,19 +1,15 @@
 # Lewis · FISH 546 project
 
-> I aim to characterize the fish community along the primary Chinook salmon outmigration corridors in the Chehalis River, WA. To accomplish this, filtered water samples were collected along the riverscape, DNA was extracted, and samples were run through an Illumina sequencer. I will be using FASTQ files generated from the sequencer as my data source. The final figure will show the relative read abundance of the fish community.
+> This repository contains data and workflows for FISH 546 coursework and final project. The final project takes raw sequences and performs species assignments using a custom reference database. Sequences were obtained from filtered water samples on the Chehalis River where DNA was extracted and the hypervariable region 12S rRNA gene region (forward: 5′-GTCGGTAAAACTCGTGCCAGC-3′; reverse: 5′-CATAGTGGGGTATCTAATCCCAGTTTG-3′; Miya et al. 2015) was amplified and subsequently sequenced using an Illumina NextSeq™ 1000. 
 
-**Course:** FISH 546, Bioinformatics for Environmental Sciences, Autumn 2026 · [course site](https://sr320.github.io/course-fish546-2026/) · [my Project Proposal issue](https://github.com/sr320/course-fish546-2026/issues/<number>)
-
-## Endpoint
-
-By Week 10 I will have: a figure showing the relative read abundance of the Chehalis River fish community.
+**Course:** FISH 546, Bioinformatics for Environmental Sciences, Autumn 2026 · [course site](https://sr320.github.io/course-fish546-2026/)
 
 ## Repository map
 
 | Path | What |
 |---|---|
 | `code/` | Scripts and functions that turn data into output |
-| `data/raw/` | Raw inputs. **Never committed.** Source and checksums recorded in `data/README.md` |
+| `data/raw/` | Raw inputs. **Never committed.** Checksums recorded in `data/checksums` |
 | `data/reference/` | Reference database downloaded from Gold et al. 2023 (https://zenodo.org/records/7908865) |
 | `output/` | Tables and figures written by code, one subfolder per week or code file (`output/week03/`) |
 | `notebooks/` | One Quarto entry per week: `week01.qmd`, `week02.qmd`, … (start from `_template.qmd`) |
@@ -23,7 +19,7 @@ By Week 10 I will have: a figure showing the relative read abundance of the Cheh
 
 ## Reproducing
 
-Project analyses and plotting require QIIME2 and R Tidyverse. Running `code/02.1-eDNA_workflow.qmd` will produce the final figure after QC and filtering steps. You may run `code/01-data-qc.qmd` as a preliminary step to confirm data look as you expect them to, but it is not necessary to produce the final figure.
+Project analyses and plotting require QIIME2 and R tidyverse, readr, and readxl packages. Running `code/02.1-eDNA_workflow.qmd` performs bioinformatics analyses, taking raw sequences and assigning species. `02.2-eDNA_workflow.qmd` then tidies data and visualizes. DO NOT RUN `code/01-data-qc.qmd`. This performs initial checksums and will overwrite in your repo. `02.1-eDNA_workflow.qmd` contains a checksum confirmation step.
 
 ## Data availability
 
