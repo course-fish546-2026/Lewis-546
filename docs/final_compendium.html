@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Pat Lewis">
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-10">
 
 <title>Chehalis River Metabarcoding</title>
 <style>
@@ -3118,7 +3118,7 @@ vertical-align: -.125em;
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -3162,7 +3162,7 @@ vertical-align: -.125em;
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">--p-cores</span> 8 <span class="dt">\</span></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">--o-trimmed-sequences</span> 12S-demux.qza <span class="dt">\</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">--o-stats</span> 12S-cutadapt-stats.qza</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Subsequently, I removed low-quality reads with <code>dada2</code></p>
+<p>Subsequently, I removed low-quality reads and create Amplicon Sequence Variants (ASVs) with <code>dada2</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">qiime</span> dada2 denoise-paired <span class="dt">\</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--i-demultiplexed-seqs</span> 12S-demux.qza <span class="dt">\</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--p-trunc-len-f</span> 0 <span class="dt">\</span></span>
@@ -3172,7 +3172,7 @@ vertical-align: -.125em;
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--o-representative-sequences</span> 12S-rep-seqs.qza <span class="dt">\</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">--o-denoising-stats</span> 12S-dada2-stats.qza <span class="dt">\</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--o-base-transition-stats</span> 12S-dada2-error-model.qza</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>I utilized the same reference database implemented by the WDFW-MGL. The database was developed by Gold et al. 2023 which comprises 12S sequences from the NCBI nucleotide database supplemented with a custom database of Actinopterygii mitogenomes. Using the this reference database I assigned taxonomy to amplicon sequence variants (ASVs) using <code>vsearch</code> and a 99% identity.</p>
+<p>I utilized the same reference database implemented by the WDFW-MGL. The database was developed by Gold et al. 2023 which comprises 12S sequences from the NCBI nucleotide database supplemented with a custom database of Actinopterygii mitogenomes. Using the this reference database I assigned taxonomy to ASVs using <code>vsearch</code> and a 99% identity.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">qiime</span> feature-classifier classify-consensus-vsearch <span class="dt">\</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--i-query</span> output/02.1-eDNA_workflow/interim/12S-rep-seqs.qza <span class="dt">\</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--i-reference-reads</span> data/reference/custom/12S_expanded_derep_and_clean.qza <span class="dt">\</span></span>

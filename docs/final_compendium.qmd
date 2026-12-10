@@ -43,7 +43,7 @@ qiime cutadapt trim-paired \
   --o-stats 12S-cutadapt-stats.qza
 ```
 
-Subsequently, I removed low-quality reads with `dada2`
+Subsequently, I removed low-quality reads and create Amplicon Sequence Variants (ASVs) with `dada2`.
 
 ``` bash
 qiime dada2 denoise-paired \
@@ -57,7 +57,7 @@ qiime dada2 denoise-paired \
   --o-base-transition-stats 12S-dada2-error-model.qza
 ```
 
-I utilized the same reference database implemented by the WDFW-MGL. The database was developed by Gold et al. 2023 which comprises 12S sequences from the NCBI nucleotide database supplemented with a custom database of Actinopterygii mitogenomes. Using the this reference database I assigned taxonomy to amplicon sequence variants (ASVs) using `vsearch` and a 99% identity.
+I utilized the same reference database implemented by the WDFW-MGL. The database was developed by Gold et al. 2023 which comprises 12S sequences from the NCBI nucleotide database supplemented with a custom database of Actinopterygii mitogenomes. Using the this reference database I assigned taxonomy to ASVs using `vsearch` and a 99% identity.
 
 ``` bash
 qiime feature-classifier classify-consensus-vsearch \
