@@ -4,6 +4,8 @@
 
 **Course:** FISH 546, Bioinformatics for Environmental Sciences, Autumn 2026 · [course site](https://sr320.github.io/course-fish546-2026/)
 
+## Final Compendium: https://course-fish546-2026.github.io/Lewis-546/docs/final_compendium.html
+
 ## Repository map
 
 | Path | What |
